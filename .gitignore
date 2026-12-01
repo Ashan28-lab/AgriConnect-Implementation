@@ -1,0 +1,35 @@
+
+# Build output
+bin/
+obj/
+.vs/
+
+# Visual Studio and VS Code files
+*.user
+*.suo
+
+# Test results
+TestResults/
+
+# Local development settings
+appsettings.Development.json
+appsettings.*.local.json
+
+# Secrets
+.env
+.env.*
+secrets.json
+
+# Temporary files
+*.log
+*.zip
+
+# Local database files
+*.mdf
+*.ldf
+*.db
+
+.vscode/
+*.code-workspace
+
+StudentProjectApi.zip.zip
