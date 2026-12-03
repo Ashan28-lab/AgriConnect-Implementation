@@ -1,4 +1,15 @@
+using Microsoft.EntityFrameworkCore;
+using AgriConnect.SupplierService.Data;
+
 var builder = WebApplication.CreateBuilder(args);
+
+var supplierConnection =
+    builder.Configuration.GetConnectionString("SupplierConnection")
+    ?? throw new InvalidOperationException(
+        "SupplierConnection string was not found.");
+
+builder.Services.AddDbContext<SupplierDbContext>(options =>
+    options.UseSqlServer(supplierConnection));
 
 // Add services to the container.
 
