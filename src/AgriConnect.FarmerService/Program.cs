@@ -1,4 +1,15 @@
+using Microsoft.EntityFrameworkCore;
+using AgriConnect.FarmerService.Data;
+
 var builder = WebApplication.CreateBuilder(args);
+
+var farmerConnection =
+    builder.Configuration.GetConnectionString("FarmerConnection")
+    ?? throw new InvalidOperationException(
+        "FarmerConnection string was not found.");
+
+builder.Services.AddDbContext<FarmerDbContext>(options =>
+    options.UseSqlServer(farmerConnection));
 
 // Add services to the container.
 
@@ -21,3 +32,4 @@ app.UseAuthorization();
 app.MapControllers();
 
 app.Run();
+
