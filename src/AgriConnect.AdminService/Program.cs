@@ -1,4 +1,15 @@
+using Microsoft.EntityFrameworkCore;
+using AgriConnect.AdminService.Data;
+
 var builder = WebApplication.CreateBuilder(args);
+
+var adminConnection =
+    builder.Configuration.GetConnectionString("AdminConnection")
+    ?? throw new InvalidOperationException(
+        "AdminConnection string was not found.");
+
+builder.Services.AddDbContext<AdminDbContext>(options =>
+    options.UseSqlServer(adminConnection));
 
 // Add services to the container.
 
