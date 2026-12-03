@@ -14,6 +14,7 @@ public class InventoryItemCreateDto
     public string Description { get; set; } = string.Empty;
 
     [Range(0, 1000000)]
+    
     public decimal QuantityAvailable { get; set; }
 
     [Required]
@@ -21,5 +22,7 @@ public class InventoryItemCreateDto
     public string Unit { get; set; } = string.Empty;
 
     [Range(0, 1000000)]
+
+    
     public decimal UnitPrice { get; set; }
 }

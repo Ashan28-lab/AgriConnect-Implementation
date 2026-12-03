@@ -1,3 +1,4 @@
+using Microsoft.EntityFrameworkCore;
 using System.ComponentModel.DataAnnotations;
 
 namespace AgriConnect.SupplierService.Entities;
@@ -12,9 +13,11 @@ public class Quotation
     public Guid SupplyRequestId { get; set; }
 
     [Range(0.01, 1000000)]
+    [Precision(18, 2)]
     public decimal UnitPrice { get; set; }
 
     [Range(0.01, 1000000)]
+    [Precision(18, 3)]
     public decimal AvailableQuantity { get; set; }
 
     [Required]

@@ -9,9 +9,12 @@ public class QuotationCreateDto
     public Guid SupplyRequestId { get; set; }
 
     [Range(0.01, 1000000)]
+    
     public decimal UnitPrice { get; set; }
 
     [Range(0.01, 1000000)]
+    
+
     public decimal AvailableQuantity { get; set; }
 
     [Required]
