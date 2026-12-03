@@ -1,4 +1,5 @@
 
+using Microsoft.EntityFrameworkCore;
 using System.ComponentModel.DataAnnotations;
 
 namespace AgriConnect.FarmerService.Entities;
@@ -17,6 +18,7 @@ public class Order
     public Guid SupplierId { get; set; }
 
     [Range(0.01, 1000000)]
+    [Precision(18, 3)]
     public decimal Quantity { get; set; }
 
     [Required]
@@ -24,9 +26,11 @@ public class Order
     public string Unit { get; set; } = string.Empty;
 
     [Range(0, 1000000)]
+    [Precision(18, 2)]
     public decimal UnitPrice { get; set; }
 
     [Range(0, 100000000)]
+     [Precision(18, 2)]
     public decimal TotalAmount { get; set; }
 
     [Required]
