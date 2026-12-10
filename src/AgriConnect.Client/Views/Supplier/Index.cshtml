@@ -1,0 +1,81 @@
+
+@{
+    ViewData["Title"] = "Supplier Dashboard";
+}
+
+<div class="container mt-4">
+
+    <a asp-controller="Home" asp-action="Index"
+       class="btn btn-outline-secondary mb-3">
+        ← Back to Home
+    </a>
+
+    <h2 class="text-primary mb-2">Supplier Dashboard</h2>
+    <p class="text-muted">
+        Welcome to AgriConnect Supplier Portal
+    </p>
+
+    <div class="row mt-4">
+
+        <div class="col-md-4 mb-3">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <h5>My Profile</h5>
+                    <p>View and manage supplier details.</p>
+                    <a asp-action="Profile" class="btn btn-primary">
+                        View Profile
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-3">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <h5>Inventory Management</h5>
+                    <p>Add and manage available agricultural products.</p>
+                    <a asp-action="Inventory" class="btn btn-primary">
+                        Manage Inventory
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-3">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <h5>Farmer Supply Requests</h5>
+                    <p>View supply requests submitted by farmers.</p>
+                    <a asp-action="SupplyRequests" class="btn btn-primary">
+                        View Requests
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-3">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <h5>Quotations</h5>
+                    <p>Create and manage quotations for farmers.</p>
+                    <a asp-action="Quotations" class="btn btn-primary">
+                        Manage Quotations
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-3">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <h5>Delivery Management</h5>
+                    <p>Manage deliveries and delivery progress.</p>
+                    <a asp-action="Deliveries" class="btn btn-primary">
+                        Manage Deliveries
+                    </a>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>

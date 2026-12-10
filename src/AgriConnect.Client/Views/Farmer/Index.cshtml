@@ -1,0 +1,54 @@
+
+@{
+    ViewData["Title"] = "Farmer Dashboard";
+}
+
+<div class="container mt-4">
+    <a asp-controller="Home" asp-action="Index"
+       class="btn btn-outline-secondary mb-3">← Back to Home</a>
+
+    <h2 class="text-success">Farmer Dashboard</h2>
+    <p class="text-muted">Welcome to AgriConnect Farmer Portal</p>
+
+    <div class="row mt-4">
+        <div class="col-md-4 mb-3">
+            <div class="card shadow-sm h-100"><div class="card-body">
+                <h5>My Profile</h5>
+                <p>View and manage your farmer details.</p>
+                <a asp-action="Profile" class="btn btn-success">View Profile</a>
+            </div></div>
+        </div>
+
+        <div class="col-md-4 mb-3">
+            <div class="card shadow-sm h-100"><div class="card-body">
+                <h5>Supply Requests</h5>
+                <p>Create and view your supply requests.</p>
+                <a asp-action="SupplyRequests" class="btn btn-success">Manage Requests</a>
+            </div></div>
+        </div>
+
+        <div class="col-md-4 mb-3">
+            <div class="card shadow-sm h-100"><div class="card-body">
+                <h5>Crop Listings</h5>
+                <p>Add and view your available crops.</p>
+                <a asp-action="CropListings" class="btn btn-success">Manage Crops</a>
+            </div></div>
+        </div>
+
+        <div class="col-md-4 mb-3">
+            <div class="card shadow-sm h-100"><div class="card-body">
+                <h5>Orders</h5>
+                <p>View and confirm your orders.</p>
+                <a asp-action="Orders" class="btn btn-success">View Orders</a>
+            </div></div>
+        </div>
+
+        <div class="col-md-4 mb-3">
+            <div class="card shadow-sm h-100"><div class="card-body">
+                <h5>Recommendations</h5>
+                <p>View recommendations from agriculture officers.</p>
+                <a asp-action="Recommendations" class="btn btn-success">View Recommendations</a>
+            </div></div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,35 @@
+
+@{
+    ViewData["Title"] = "User Accounts";
+}
+
+<div class="container mt-4">
+    <h2>User Account Management</h2>
+
+    <form>
+        <div class="mb-3">
+            <label class="form-label">Platform User ID</label>
+            <input type="text" class="form-control" placeholder="Enter user ID" />
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Full Name</label>
+            <input type="text" class="form-control" placeholder="Enter full name" />
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Email</label>
+            <input type="email" class="form-control" placeholder="Enter email" />
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Role</label>
+            <select class="form-select">
+                <option>Farmer</option>
+                <option>Supplier</option>
+                <option>Agriculture Officer</option>
+                <option>Admin</option>
+            </select>
+        </div>
+        <button type="button" class="btn btn-primary">Create Account</button>
+    </form>
+
+    <a asp-action="Index" class="btn btn-secondary mt-3">Back to Admin Dashboard</a>
+</div>

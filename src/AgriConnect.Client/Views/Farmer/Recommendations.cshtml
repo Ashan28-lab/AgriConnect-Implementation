@@ -1,0 +1,100 @@
+
+@model AgriConnect.Client.Models.FarmerRecommendationsPageViewModel
+
+@{
+    ViewData["Title"] = "Farmer Recommendations";
+}
+
+<div class="container mt-4">
+
+    <a asp-controller="Farmer"
+       asp-action="Index"
+       class="btn btn-outline-secondary mb-3">
+        Back to Farmer Dashboard
+    </a>
+
+    <h2 class="text-success">
+        Agriculture Officer Recommendations
+    </h2>
+
+    <p class="text-muted">
+        View advice and recommendations provided by agriculture officers.
+    </p>
+
+    <div class="card shadow-sm mt-4">
+
+        <div class="card-header bg-success text-white">
+            <h5 class="mb-0">My Recommendations</h5>
+        </div>
+
+        <div class="card-body">
+
+            <form asp-controller="Farmer"
+                  asp-action="Recommendations"
+                  method="get"
+                  class="mb-4">
+
+                <div class="mb-3">
+                    <label asp-for="FarmerId" class="form-label">
+                        Farmer ID
+                    </label>
+
+                    <input asp-for="FarmerId"
+                           class="form-control"
+                           placeholder="Enter your Farmer ID" />
+                </div>
+
+                <button type="submit" class="btn btn-success">
+                    View Recommendations
+                </button>
+
+            </form>
+
+            @if (ViewBag.Message != null)
+            {
+                <div class="alert @(ViewBag.Success == false ? "alert-danger" : "alert-info")">
+                    @ViewBag.Message
+                </div>
+            }
+
+            @if (Model.Recommendations != null &&
+                 Model.Recommendations.Any())
+            {
+                <div class="table-responsive">
+
+                    <table class="table table-bordered table-striped">
+
+                        <thead class="table-success">
+                            <tr>
+                                <th>Recommendation ID</th>
+                                <th>Title</th>
+                                <th>Description</th>
+                                <th>Category</th>
+                                <th>Date</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            @foreach (var recommendation in Model.Recommendations)
+                            {
+                                <tr>
+                                    <td>@recommendation.Id</td>
+                                    <td>@recommendation.Title</td>
+                                    <td>@recommendation.Message</td>
+                                    <td>@recommendation.Category</td>
+                                    <td>
+                                        @(recommendation.CreatedAtUtc.ToLocalTime().ToString("dd MMM yyyy"))
+                                    </td>
+                                </tr>
+                            }
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+            }
+        </div>
+    </div>
+</div>

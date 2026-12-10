@@ -1,0 +1,225 @@
+
+@model AgriConnect.Client.Models.FarmerCropListingViewModel
+
+@{
+    ViewData["Title"] = "Crop Listings";
+}
+
+<div class="container mt-4">
+
+    <a asp-controller="Farmer"
+       asp-action="Index"
+       class="btn btn-outline-secondary mb-3">
+        Back to Farmer Dashboard
+    </a>
+
+    <h2 class="text-success">Crop Listings</h2>
+
+    <p class="text-muted">
+        Add and manage your available crops.
+    </p>
+
+    @if (TempData["Message"] != null)
+    {
+        var isSuccess = TempData["Success"]?.ToString() == "True";
+
+        <div class="alert @(isSuccess ? "alert-success" : "alert-danger")">
+            @TempData["Message"]
+        </div>
+    }
+
+    @if (ViewBag.Message != null)
+    {
+        <div class="alert @(ViewBag.Success == false ? "alert-danger" : "alert-info")">
+            @ViewBag.Message
+        </div>
+    }
+
+    <div class="card shadow-sm">
+        <div class="card-header bg-success text-white">
+            <h5 class="mb-0">Add a New Crop Listing</h5>
+        </div>
+
+        <div class="card-body">
+
+            <form asp-controller="Farmer"
+                  asp-action="CreateCropListing"
+                  method="post">
+
+                <div asp-validation-summary="ModelOnly"
+                     class="text-danger mb-3"></div>
+
+                <div class="mb-3">
+                    <label asp-for="FarmerId" class="form-label">
+                        Farmer ID
+                    </label>
+
+                    <input asp-for="FarmerId"
+                           class="form-control"
+                           placeholder="Enter your Farmer ID" />
+
+                    <span asp-validation-for="FarmerId"
+                          class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="CropName" class="form-label">
+                        Crop Name
+                    </label>
+
+                    <input asp-for="CropName"
+                           class="form-control"
+                           placeholder="Enter crop name" />
+
+                    <span asp-validation-for="CropName"
+                          class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Description" class="form-label">
+                        Description
+                    </label>
+
+                    <textarea asp-for="Description"
+                              class="form-control"
+                              rows="3"
+                              placeholder="Describe your crop"></textarea>
+
+                    <span asp-validation-for="Description"
+                          class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="QuantityAvailable" class="form-label">
+                        Quantity Available
+                    </label>
+
+                    <input asp-for="QuantityAvailable"
+                           type="number"
+                           min="0.01"
+                           step="0.01"
+                           class="form-control"
+                           placeholder="Enter quantity" />
+
+                    <span asp-validation-for="QuantityAvailable"
+                          class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Unit" class="form-label">
+                        Unit
+                    </label>
+
+                    <select asp-for="Unit" class="form-select">
+                        <option value="">Select Unit</option>
+                        <option value="kg">kg</option>
+                        <option value="tonnes">tonnes</option>
+                        <option value="bags">bags</option>
+                    </select>
+
+                    <span asp-validation-for="Unit"
+                          class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="PricePerUnit" class="form-label">
+                        Price Per Unit (Rs.)
+                    </label>
+
+                    <input asp-for="PricePerUnit"
+                           type="number"
+                           min="0"
+                           step="0.01"
+                           class="form-control"
+                           placeholder="Enter price per unit" />
+
+                    <span asp-validation-for="PricePerUnit"
+                          class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Location" class="form-label">
+                        Location
+                    </label>
+
+                    <input asp-for="Location"
+                           class="form-control"
+                           placeholder="Enter crop location" />
+
+                    <span asp-validation-for="Location"
+                          class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="HarvestDate" class="form-label">
+                        Harvest Date
+                    </label>
+
+                    <input asp-for="HarvestDate"
+                           type="date"
+                           class="form-control" />
+
+                    <span asp-validation-for="HarvestDate"
+                          class="text-danger"></span>
+                </div>
+
+                <button type="submit" class="btn btn-success">
+                    Add Crop Listing
+                </button>
+
+            </form>
+
+        </div>
+    </div>
+
+    <h4 class="mt-4">My Crop Listings</h4>
+
+    @if (Model.Listings != null && Model.Listings.Any())
+    {
+        <div class="table-responsive mt-3">
+
+            <table class="table table-bordered table-striped">
+
+                <thead class="table-success">
+                    <tr>
+                        <th>Crop Name</th>
+                        <th>Description</th>
+                        <th>Quantity</th>
+                        <th>Price Per Unit</th>
+                        <th>Location</th>
+                        <th>Harvest Date</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @foreach (var listing in Model.Listings)
+                    {
+                        <tr>
+                            <td>@listing.CropName</td>
+                            <td>@listing.Description</td>
+                            <td>@listing.QuantityAvailable @listing.Unit</td>
+                            <td>Rs. @listing.PricePerUnit.ToString("N2")</td>
+                            <td>@listing.Location</td>
+                            <td>@listing.HarvestDate.ToString("dd MMM yyyy")</td>
+                            <td>@listing.Status</td>
+                        </tr>
+                    }
+                </tbody>
+
+            </table>
+
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-info mt-3">
+            No crop listings available for this farmer yet.
+        </div>
+    }
+
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

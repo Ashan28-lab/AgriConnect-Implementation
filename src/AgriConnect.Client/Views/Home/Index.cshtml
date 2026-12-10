@@ -1,0 +1,60 @@
+﻿
+@{
+    ViewData["Title"] = "Home";
+}
+
+<div class="text-center mt-5">
+    <h1 class="display-4 text-success">Welcome to AgriConnect</h1>
+
+    <p class="lead">
+        Connecting Farmers, Suppliers and Agriculture Officers
+    </p>
+
+    <div class="row justify-content-center mt-5">
+
+        <div class="col-md-3 mb-3">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <h4>Farmer</h4>
+                    <p>Manage crops, supply requests and orders.</p>
+                    <a asp-controller="Farmer" asp-action="Index"
+                       class="btn btn-success">Open Farmer Portal</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3 mb-3">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <h4>Supplier</h4>
+                    <p>Manage inventory, quotations and deliveries.</p>
+                    <a asp-controller="Supplier" asp-action="Index"
+                       class="btn btn-primary">Open Supplier Portal</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3 mb-3">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <h4>Agriculture Officer</h4>
+                    <p>Review requests and provide recommendations.</p>
+                    <a asp-controller="Officer" asp-action="Index"
+                       class="btn btn-warning">Open Officer Portal</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3 mb-3">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <h4>Admin</h4>
+                    <p>Manage users, audit logs and reports.</p>
+                    <a asp-controller="Admin" asp-action="Index"
+                       class="btn btn-dark">Open Admin Portal</a>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>

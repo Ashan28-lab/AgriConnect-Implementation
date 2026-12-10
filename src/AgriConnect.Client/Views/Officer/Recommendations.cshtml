@@ -1,0 +1,87 @@
+
+@model AgriConnect.Client.Models.OfficerRecommendationViewModel
+
+@{
+    ViewData["Title"] = "Officer Recommendations";
+}
+
+<div class="container mt-4">
+
+    <h2>Create Farmer Recommendation</h2>
+    <p>Provide useful agricultural recommendations to farmers.</p>
+
+    @if (ViewBag.Message != null)
+    {
+        <div class="alert @(ViewBag.Success == true ? "alert-success" : "alert-danger")">
+            @ViewBag.Message
+        </div>
+    }
+
+    <form asp-controller="Officer"
+          asp-action="Recommendations"
+          method="post">
+
+        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+        <div class="mb-3">
+            <label asp-for="OfficerId" class="form-label">Officer ID</label>
+            <input asp-for="OfficerId"
+                   class="form-control"
+                   placeholder="Enter your Officer ID" />
+            <span asp-validation-for="OfficerId" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="FarmerId" class="form-label">Farmer ID</label>
+            <input asp-for="FarmerId"
+                   class="form-control"
+                   placeholder="Enter Farmer ID" />
+            <span asp-validation-for="FarmerId" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Title" class="form-label">Recommendation Title</label>
+            <input asp-for="Title"
+                   class="form-control"
+                   placeholder="Enter recommendation title" />
+            <span asp-validation-for="Title" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Message" class="form-label">Recommendation Message</label>
+            <textarea asp-for="Message"
+                      class="form-control"
+                      rows="4"
+                      placeholder="Enter detailed agricultural advice"></textarea>
+            <span asp-validation-for="Message" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Category" class="form-label">Category</label>
+            <select asp-for="Category" class="form-select">
+                <option value="">Select category</option>
+                <option value="Crop Management">Crop Management</option>
+                <option value="Fertilizer">Fertilizer</option>
+                <option value="Pest Control">Pest Control</option>
+                <option value="Irrigation">Irrigation</option>
+                <option value="General">General</option>
+            </select>
+            <span asp-validation-for="Category" class="text-danger"></span>
+        </div>
+
+        <button type="submit" class="btn btn-primary">
+            Submit Recommendation
+        </button>
+
+        <a asp-controller="Officer"
+           asp-action="Index"
+           class="btn btn-secondary">
+            Back to Officer Dashboard
+        </a>
+
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

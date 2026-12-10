@@ -1,0 +1,33 @@
+
+@{
+    ViewData["Title"] = "Admin Reports";
+}
+
+<div class="container mt-4">
+    <h2>Platform Reports</h2>
+
+    <div class="row g-3 mt-3">
+        <div class="col-md-4">
+            <div class="card p-3">
+                <h5>Total Users</h5>
+                <h3>--</h3>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card p-3">
+                <h5>Active Users</h5>
+                <h3>--</h3>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card p-3">
+                <h5>Inactive Users</h5>
+                <h3>--</h3>
+            </div>
+        </div>
+    </div>
+
+    <p class="text-muted mt-3">Report data will appear after connecting the Admin Service API.</p>
+
+    <a asp-action="Index" class="btn btn-secondary">Back to Admin Dashboard</a>
+</div>

@@ -1,0 +1,53 @@
+
+@model AgriConnect.Client.Models.OfficerProfileViewModel
+
+@{
+    ViewData["Title"] = "Officer Profile";
+}
+
+<div class="container mt-4">
+    <h2>Agriculture Officer Profile</h2>
+    <p>Enter your officer details below.</p>
+
+    @if (ViewBag.Message != null)
+    {
+        <div class="alert @(ViewBag.Success == true ? "alert-success" : "alert-danger")">
+            @ViewBag.Message
+        </div>
+    }
+
+    <form asp-controller="Officer" asp-action="Profile" method="post">
+
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+        <div class="mb-3">
+            <label asp-for="FullName" class="form-label">Full Name</label>
+            <input asp-for="FullName" class="form-control" placeholder="Enter full name" />
+            <span asp-validation-for="FullName" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Email" class="form-label">Email</label>
+            <input asp-for="Email" class="form-control" placeholder="Enter email" />
+            <span asp-validation-for="Email" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="PhoneNumber" class="form-label">Phone Number</label>
+            <input asp-for="PhoneNumber" class="form-control" placeholder="Enter phone number" />
+            <span asp-validation-for="PhoneNumber" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Region" class="form-label">Region</label>
+            <input asp-for="Region" class="form-control" placeholder="Enter assigned region" />
+            <span asp-validation-for="Region" class="text-danger"></span>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Save Profile</button>
+
+        <a asp-controller="Officer" asp-action="Index" class="btn btn-secondary">
+            Back to Officer Dashboard
+        </a>
+    </form>
+</div>

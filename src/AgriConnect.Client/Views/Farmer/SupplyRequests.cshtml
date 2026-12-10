@@ -1,0 +1,122 @@
+
+@model AgriConnect.Client.Models.SupplyRequestPageViewModel
+
+@{
+    ViewData["Title"] = "Supply Requests";
+}
+
+<div class="container mt-4">
+    <h2>My Supply Requests</h2>
+    <p>Create a new request and view your previous requests.</p>
+
+    @if (TempData["Message"] != null)
+    {
+        <div class="alert alert-success">
+            @TempData["Message"]
+        </div>
+    }
+
+    @if (ViewBag.Message != null)
+    {
+        <div class="alert alert-danger">
+            @ViewBag.Message
+        </div>
+    }
+
+    <form asp-controller="Farmer" asp-action="CreateSupplyRequest" method="post">
+
+        <div asp-validation-summary="All" class="text-danger"></div>
+
+        <div class="mb-3">
+            <label asp-for="FarmerId" class="form-label">Farmer ID</label>
+            <input asp-for="FarmerId" class="form-control" placeholder="Enter your Farmer ID" />
+            <span asp-validation-for="FarmerId" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="ItemName" class="form-label">Item Name</label>
+            <input asp-for="ItemName" class="form-control" placeholder="Example: Rice" />
+            <span asp-validation-for="ItemName" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Quantity" class="form-label">Quantity</label>
+            <input asp-for="Quantity" type="number" step="0.01" class="form-control" />
+            <span asp-validation-for="Quantity" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Unit" class="form-label">Unit</label>
+            <select asp-for="Unit" class="form-select">
+                <option value="">Select Unit</option>
+                <option value="kg">kg</option>
+                <option value="ton">ton</option>
+                <option value="bags">bags</option>
+                <option value="litres">litres</option>
+            </select>
+            <span asp-validation-for="Unit" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="DeliveryLocation" class="form-label">Delivery Location</label>
+            <input asp-for="DeliveryLocation" class="form-control" />
+            <span asp-validation-for="DeliveryLocation" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="PreferredDeliveryDate" class="form-label">Preferred Delivery Date</label>
+            <input asp-for="PreferredDeliveryDate" type="date" class="form-control" />
+            <span asp-validation-for="PreferredDeliveryDate" class="text-danger"></span>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Submit Supply Request</button>
+
+        <a asp-action="Index" class="btn btn-secondary">Back to Farmer Dashboard</a>
+    </form>
+
+    <hr class="my-4" />
+
+    <h3>My Previous Requests</h3>
+
+    @if (!string.IsNullOrWhiteSpace(Model.FarmerId))
+    {
+        @if (Model.Requests.Count > 0)
+        {
+            <div class="table-responsive">
+                <table class="table table-bordered table-striped">
+                    <thead>
+                        <tr>
+                            <th>Item Name</th>
+                            <th>Quantity</th>
+                            <th>Unit</th>
+                            <th>Delivery Location</th>
+                            <th>Preferred Date</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var request in Model.Requests)
+                        {
+                            <tr>
+                                <td>@request.ItemName</td>
+                                <td>@request.Quantity</td>
+                                <td>@request.Unit</td>
+                                <td>@request.DeliveryLocation</td>
+                                <td>@request.PreferredDeliveryDate.ToString("yyyy-MM-dd")</td>
+                                <td>@request.Status</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <p>No supply requests found for this Farmer ID.</p>
+        }
+    }
+    else
+    {
+        <p>Enter your Farmer ID to view your previous requests.</p>
+    }
+</div>
