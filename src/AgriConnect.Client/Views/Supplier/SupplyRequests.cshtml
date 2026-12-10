@@ -1,0 +1,35 @@
+
+@{
+    ViewData["Title"] = "Farmer Supply Requests";
+}
+
+<div class="container mt-4">
+    <a asp-action="Index" class="btn btn-outline-secondary mb-3">← Back to Supplier Dashboard</a>
+
+    <h2 class="text-primary">Farmer Supply Requests</h2>
+    <p class="text-muted">View supply requests submitted by farmers.</p>
+
+    <div class="card shadow-sm mt-3">
+        <div class="card-body table-responsive">
+            <table class="table table-bordered">
+                <thead class="table-primary">
+                    <tr>
+                        <th>Request ID</th>
+                        <th>Item Name</th>
+                        <th>Quantity</th>
+                        <th>Unit</th>
+                        <th>Delivery Location</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td colspan="6" class="text-center text-muted">
+                            Farmer supply requests will appear here.
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

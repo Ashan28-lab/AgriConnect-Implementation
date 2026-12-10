@@ -1,0 +1,70 @@
+
+@model List<AgriConnect.Client.Models.OfficerSupplyRequestViewModel>
+
+@{
+    ViewData["Title"] = "Supply Requests";
+}
+
+<div class="container mt-4">
+
+    <h2>Farmer Supply Requests</h2>
+    <p>View supply requests submitted by farmers.</p>
+
+    @if (ViewBag.Error != null)
+    {
+        <div class="alert alert-danger">
+            @ViewBag.Error
+        </div>
+    }
+
+    @if (Model != null && Model.Any())
+    {
+        <div class="table-responsive">
+            <table class="table table-bordered table-striped mt-3">
+                <thead class="table-success">
+                    <tr>
+                        <th>Request ID</th>
+                        <th>Farmer ID</th>
+                        <th>Item Name</th>
+                        <th>Quantity</th>
+                        <th>Delivery Location</th>
+                        <th>Preferred Date</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @foreach (var request in Model)
+                    {
+                        <tr>
+                            <td>@request.Id</td>
+                            <td>@request.FarmerId</td>
+                            <td>@request.ItemName</td>
+                            <td>@request.Quantity @request.Unit</td>
+                            <td>@request.DeliveryLocation</td>
+                            <td>@request.PreferredDeliveryDate.ToString("dd MMM yyyy")</td>
+                            <td>
+                                <span class="badge bg-warning text-dark">
+                                    @request.Status
+                                </span>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+    else if (ViewBag.Error == null)
+    {
+        <div class="alert alert-info mt-3">
+            No supply requests available yet.
+        </div>
+    }
+
+    <a asp-controller="Officer"
+       asp-action="Index"
+       class="btn btn-secondary mt-3">
+        Back to Officer Dashboard
+    </a>
+
+</div>

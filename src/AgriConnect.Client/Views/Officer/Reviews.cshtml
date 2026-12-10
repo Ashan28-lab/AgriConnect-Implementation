@@ -1,0 +1,92 @@
+
+@model AgriConnect.Client.Models.OfficerReviewViewModel
+
+@{
+    ViewData["Title"] = "Request Reviews";
+}
+
+<div class="container mt-4">
+    <h2>Review Supply Requests</h2>
+    <p>Enter the supply request details and submit your review.</p>
+
+    @if (ViewBag.Message != null)
+    {
+        <div class="alert @(ViewBag.Success == true ? "alert-success" : "alert-danger")">
+            @ViewBag.Message
+        </div>
+    }
+
+    <form asp-controller="Officer" asp-action="Reviews" method="post">
+
+        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+        <div class="mb-3">
+            <label asp-for="SupplyRequestId" class="form-label">
+                Supply Request ID
+            </label>
+            <input asp-for="SupplyRequestId"
+                   class="form-control"
+                   placeholder="Enter the actual Supply Request ID" />
+            <span asp-validation-for="SupplyRequestId" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="OfficerId" class="form-label">
+                Officer ID
+            </label>
+            <input asp-for="OfficerId"
+                   class="form-control"
+                   placeholder="Enter the actual Officer ID" />
+            <span asp-validation-for="OfficerId" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="ComplianceStatus" class="form-label">
+                Compliance Status
+            </label>
+            <select asp-for="ComplianceStatus" class="form-select">
+                <option value="Pending">Pending</option>
+                <option value="Approved">Approved</option>
+                <option value="Rejected">Rejected</option>
+            </select>
+            <span asp-validation-for="ComplianceStatus" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Decision" class="form-label">
+                Officer Decision
+            </label>
+            <select asp-for="Decision" class="form-select">
+                <option value="Pending">Pending</option>
+                <option value="Approved">Approved</option>
+                <option value="Rejected">Rejected</option>
+            </select>
+            <span asp-validation-for="Decision" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="ReviewNotes" class="form-label">
+                Review Notes
+            </label>
+            <textarea asp-for="ReviewNotes"
+                      class="form-control"
+                      rows="4"
+                      placeholder="Enter review comments"></textarea>
+            <span asp-validation-for="ReviewNotes" class="text-danger"></span>
+        </div>
+
+        <button type="submit" class="btn btn-primary">
+            Submit Review
+        </button>
+
+        <a asp-controller="Officer"
+           asp-action="Index"
+           class="btn btn-secondary">
+            Back to Officer Dashboard
+        </a>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

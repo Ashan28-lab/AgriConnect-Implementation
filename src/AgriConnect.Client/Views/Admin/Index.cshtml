@@ -1,0 +1,26 @@
+
+@{
+    ViewData["Title"] = "Admin Dashboard";
+}
+
+<div class="container mt-4">
+    <h2>Administrator Dashboard</h2>
+    <p>Manage platform users, account status, audit logs and reports.</p>
+
+    <div class="row g-3 mt-3">
+        <div class="col-md-6">
+            <a asp-action="UserAccounts" class="btn btn-primary w-100 p-3">User Accounts</a>
+        </div>
+        <div class="col-md-6">
+            <a asp-action="UserStatus" class="btn btn-success w-100 p-3">User Status</a>
+        </div>
+        <div class="col-md-6">
+            <a asp-action="AuditLogs" class="btn btn-warning w-100 p-3">Audit Logs</a>
+        </div>
+        <div class="col-md-6">
+            <a asp-action="Reports" class="btn btn-info w-100 p-3">Admin Reports</a>
+        </div>
+    </div>
+
+    <a asp-controller="Home" asp-action="Index" class="btn btn-secondary mt-4">Back to Home</a>
+</div>

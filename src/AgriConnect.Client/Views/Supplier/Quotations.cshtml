@@ -1,0 +1,42 @@
+
+@{
+    ViewData["Title"] = "Quotations";
+}
+
+<div class="container mt-4">
+    <a asp-action="Index" class="btn btn-outline-secondary mb-3">← Back to Supplier Dashboard</a>
+
+    <h2 class="text-primary">Create Quotation</h2>
+    <p class="text-muted">Prepare quotations for farmer supply requests.</p>
+
+    <div class="card shadow-sm mt-3">
+        <div class="card-body">
+            <form>
+                <div class="mb-3">
+                    <label class="form-label">Supply Request ID</label>
+                    <input type="text" class="form-control" placeholder="Enter supply request ID" />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Unit Price (Rs.)</label>
+                    <input type="number" min="0" step="0.01" class="form-control" />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Available Quantity</label>
+                    <input type="number" min="1" class="form-control" />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Estimated Delivery Date</label>
+                    <input type="date" class="form-control" />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Quotation Valid Until</label>
+                    <input type="date" class="form-control" />
+                </div>
+                <button type="button" class="btn btn-primary">Submit Quotation</button>
+            </form>
+        </div>
+    </div>
+
+    <h4 class="mt-4">My Quotations</h4>
+    <div class="alert alert-info">Your submitted quotations will appear here.</div>
+</div>

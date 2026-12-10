@@ -1,5 +1,8 @@
 using Microsoft.EntityFrameworkCore;
 using AgriConnect.FarmerService.Data;
+using Scalar.AspNetCore;
+using AgriConnect.FarmerService.Interfaces;
+using AgriConnect.FarmerService.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -17,12 +20,15 @@ builder.Services.AddControllers();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
 
+builder.Services.AddScoped<IFarmerService, FarmerService>();
+builder.Services.AddScoped<IOrderService, OrderService>();
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
+    app.MapScalarApiReference();
 }
 
 app.UseHttpsRedirection();

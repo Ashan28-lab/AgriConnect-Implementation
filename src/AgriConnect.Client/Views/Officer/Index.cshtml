@@ -1,0 +1,26 @@
+
+@{
+    ViewData["Title"] = "Officer Dashboard";
+}
+
+<div class="container mt-4">
+    <h2>Agriculture Officer Dashboard</h2>
+    <p>Manage farmer requests, reviews and recommendations.</p>
+
+    <div class="row g-3 mt-3">
+        <div class="col-md-6">
+            <a asp-action="Profile" class="btn btn-primary w-100 p-3">Officer Profile</a>
+        </div>
+        <div class="col-md-6">
+            <a asp-action="SupplyRequests" class="btn btn-success w-100 p-3">Supply Requests</a>
+        </div>
+        <div class="col-md-6">
+            <a asp-action="Reviews" class="btn btn-warning w-100 p-3">Request Reviews</a>
+        </div>
+        <div class="col-md-6">
+            <a asp-action="Recommendations" class="btn btn-info w-100 p-3">Recommendations</a>
+        </div>
+    </div>
+
+    <a asp-controller="Home" asp-action="Index" class="btn btn-secondary mt-4">Back to Home</a>
+</div>
