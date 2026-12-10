@@ -1,5 +1,8 @@
+using Scalar.AspNetCore;
 using Microsoft.EntityFrameworkCore;
 using AgriConnect.SupplierService.Data;
+using AgriConnect.SupplierService.Interfaces;
+using AgriConnect.SupplierService.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -14,6 +17,7 @@ builder.Services.AddDbContext<SupplierDbContext>(options =>
 // Add services to the container.
 
 builder.Services.AddControllers();
+builder.Services.AddScoped<ISupplierService, SupplierService>();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
 
@@ -23,6 +27,7 @@ var app = builder.Build();
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
+    app.MapScalarApiReference();
 }
 
 app.UseHttpsRedirection();
