@@ -9,7 +9,6 @@ public class Quotation
 
     public Guid SupplierId { get; set; }
 
-    // Reference to a SupplyRequest in Farmer Service
     public Guid SupplyRequestId { get; set; }
 
     [Range(0.01, 1000000)]
@@ -34,6 +33,14 @@ public class Quotation
 
     [StringLength(500)]
     public string Notes { get; set; } = string.Empty;
+
+    // Officer review information
+    public Guid? ReviewedByOfficerId { get; set; }
+
+    [StringLength(500)]
+    public string ReviewNotes { get; set; } = string.Empty;
+
+    public DateTime? ReviewedAtUtc { get; set; }
 
     public DateTime CreatedAtUtc { get; set; } = DateTime.UtcNow;
 }

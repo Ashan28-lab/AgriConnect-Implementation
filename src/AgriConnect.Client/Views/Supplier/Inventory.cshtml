@@ -1,44 +1,211 @@
+@model AgriConnect.Client.Models.SupplierInventoryPageViewModel
 
 @{
     ViewData["Title"] = "Inventory Management";
 }
 
 <div class="container mt-4">
-    <a asp-action="Index" class="btn btn-outline-secondary mb-3">← Back to Supplier Dashboard</a>
+
+    <a asp-action="Index"
+       class="btn btn-outline-secondary mb-3">
+        ← Back to Supplier Dashboard
+    </a>
 
     <h2 class="text-primary">Inventory Management</h2>
-    <p class="text-muted">Add and manage available agricultural products.</p>
 
-    <div class="card shadow-sm mt-3">
-        <div class="card-body">
-            <form>
-                <div class="mb-3">
-                    <label class="form-label">Product Name</label>
-                    <input type="text" class="form-control" placeholder="Enter product name" />
-                </div>
-                <div class="mb-3">
-                    <label class="form-label">Available Quantity</label>
-                    <input type="number" min="0" class="form-control" placeholder="Enter quantity" />
-                </div>
-                <div class="mb-3">
-                    <label class="form-label">Unit</label>
-                    <select class="form-select">
-                        <option value="">Select unit</option>
-                        <option>kg</option>
-                        <option>litres</option>
-                        <option>bags</option>
-                        <option>units</option>
-                    </select>
-                </div>
-                <div class="mb-3">
-                    <label class="form-label">Unit Price (Rs.)</label>
-                    <input type="number" min="0" step="0.01" class="form-control" />
-                </div>
-                <button type="button" class="btn btn-primary">Add Inventory Item</button>
-            </form>
+    <p class="text-muted">
+        Add and manage available agricultural products.
+    </p>
+
+    @if (TempData["Message"] != null)
+    {
+        <div class="alert @(TempData["Success"]?.ToString() == "True"
+                            ? "alert-success"
+                            : "alert-danger")">
+            @TempData["Message"]
         </div>
-    </div>
+    }
 
-    <h4 class="mt-4">Available Inventory</h4>
-    <div class="alert alert-info">Your inventory items will appear here.</div>
+    @if (ViewBag.Message != null)
+    {
+        <div class="alert alert-info">
+            @ViewBag.Message
+        </div>
+    }
+
+    @if (Model.Items != null)
+    {
+        <!-- Add Inventory Item -->
+
+        <div class="card shadow-sm">
+            <div class="card-body">
+
+                <h5>Add Inventory Item</h5>
+
+                <form asp-controller="Supplier"
+                      asp-action="AddInventory"
+                      method="post">
+
+                    @Html.AntiForgeryToken()
+
+                    <input asp-for="SupplierId" type="hidden" />
+
+                    <div asp-validation-summary="ModelOnly"
+                         class="text-danger mb-3">
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="ItemName" class="form-label">
+                            Product Name
+                        </label>
+
+                        <input asp-for="ItemName"
+                               class="form-control"
+                               placeholder="Enter product name" />
+
+                        <span asp-validation-for="ItemName"
+                              class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Description" class="form-label">
+                            Description
+                        </label>
+
+                        <textarea asp-for="Description"
+                                  class="form-control"
+                                  rows="2"
+                                  placeholder="Enter product description"></textarea>
+                    </div>
+
+                    <div class="row">
+
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="QuantityAvailable"
+                                   class="form-label">
+                                Available Quantity
+                            </label>
+
+                            <input asp-for="QuantityAvailable"
+                                   type="number"
+                                   min="0"
+                                   step="0.01"
+                                   class="form-control" />
+
+                            <span asp-validation-for="QuantityAvailable"
+                                  class="text-danger"></span>
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="Unit" class="form-label">
+                                Unit
+                            </label>
+
+                            <select asp-for="Unit" class="form-select">
+                                <option value="">Select unit</option>
+                                <option value="kg">kg</option>
+                                <option value="litres">litres</option>
+                                <option value="bags">bags</option>
+                                <option value="units">units</option>
+                            </select>
+
+                            <span asp-validation-for="Unit"
+                                  class="text-danger"></span>
+                        </div>
+
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="UnitPrice" class="form-label">
+                            Unit Price (Rs.)
+                        </label>
+
+                        <input asp-for="UnitPrice"
+                               type="number"
+                               min="0"
+                               step="0.01"
+                               class="form-control" />
+
+                        <span asp-validation-for="UnitPrice"
+                              class="text-danger"></span>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">
+                        Add Inventory Item
+                    </button>
+
+                </form>
+
+            </div>
+        </div>
+
+        <!-- Display Available Inventory -->
+
+        <h4 class="mt-4">Available Inventory</h4>
+
+        <div class="card shadow-sm mb-4">
+            <div class="card-body">
+
+                <div class="table-responsive">
+
+                    <table class="table table-bordered table-hover">
+
+                        <thead class="table-primary">
+                            <tr>
+                                <th>Item Name</th>
+                                <th>Description</th>
+                                <th>Quantity</th>
+                                <th>Unit</th>
+                                <th>Unit Price (Rs.)</th>
+                                <th>Last Updated</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            @if (Model.Items.Count > 0)
+                            {
+                                @foreach (var item in Model.Items)
+                                {
+                                    <tr>
+                                        <td>@item.ItemName</td>
+                                        <td>@item.Description</td>
+
+                                        <td>
+                                            @item.QuantityAvailable.ToString("0.##")
+                                        </td>
+
+                                        <td>@item.Unit</td>
+
+                                        <td>
+                                            @item.UnitPrice.ToString("N2")
+                                        </td>
+
+                                        <td>
+                                            @item.UpdatedAtUtc.ToLocalTime().ToString("dd MMM yyyy")
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                            else
+                            {
+                                <tr>
+                                    <td colspan="6"
+                                        class="text-center text-muted">
+                                        No inventory items available.
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+
+                    </table>
+
+                </div>
+            </div>
+        </div>
+    }
+
 </div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

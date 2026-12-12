@@ -19,6 +19,10 @@ public class SupplierDbContext : DbContext
 
     public DbSet<Delivery> Deliveries { get; set; } = null!;
 
+    // New table for Farmer supply requests received by Suppliers
+    public DbSet<IncomingSupplyRequest> IncomingSupplyRequests
+        { get; set; } = null!;
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
@@ -32,11 +36,11 @@ public class SupplierDbContext : DbContext
             .HasPrecision(18, 2);
 
         modelBuilder.Entity<Quotation>()
-            .Property(x => x.UnitPrice)
-            .HasPrecision(18, 2);
+           .Property(x => x.AvailableQuantity)
+           .HasPrecision(18, 3);
 
         modelBuilder.Entity<Quotation>()
-            .Property(x => x.AvailableQuantity)
-            .HasPrecision(18, 2);
+          .Property(x => x.AvailableQuantity)
+          .HasPrecision(18, 3);
     }
 }

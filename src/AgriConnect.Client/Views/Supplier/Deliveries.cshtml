@@ -1,51 +1,121 @@
+@model AgriConnect.Client.Models.SupplierDeliveryPageViewModel
 
 @{
     ViewData["Title"] = "Delivery Management";
 }
 
 <div class="container mt-4">
-    <a asp-action="Index" class="btn btn-outline-secondary mb-3">← Back to Supplier Dashboard</a>
+    <a asp-action="Index" class="btn btn-outline-secondary mb-3">
+        Back to Supplier Dashboard
+    </a>
 
     <h2 class="text-primary">Delivery Management</h2>
-    <p class="text-muted">Create deliveries and track delivery progress.</p>
+    <p class="text-muted">Create deliveries and update delivery progress.</p>
 
-    <div class="card shadow-sm mt-3">
+    @if (TempData["Message"] != null)
+    {
+        <div class="alert @(TempData["Success"] as bool? == true ? "alert-success" : "alert-danger")">
+            @TempData["Message"]
+        </div>
+    }
+
+    @if (ViewBag.Message != null)
+    {
+        <div class="alert alert-info">@ViewBag.Message</div>
+    }
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-header">
+            <h5 class="mb-0">Create Delivery</h5>
+        </div>
         <div class="card-body">
-            <form>
-                <div class="mb-3">
-                    <label class="form-label">Order ID</label>
-                    <input type="text" class="form-control" placeholder="Enter order ID" />
-                </div>
-                <div class="mb-3">
-                    <label class="form-label">Delivery Date</label>
-                    <input type="date" class="form-control" />
-                </div>
-                <div class="mb-3">
-                    <label class="form-label">Delivery Location</label>
-                    <input type="text" class="form-control" placeholder="Enter delivery location" />
-                </div>
-                <button type="button" class="btn btn-primary">Create Delivery</button>
-            </form>
+            
 
-            <hr />
-
-            <h5>Update Delivery Status</h5>
-            <div class="mb-3">
-                <label class="form-label">Delivery ID</label>
-                <input type="text" class="form-control" placeholder="Enter delivery ID" />
-            </div>
-            <div class="mb-3">
-                <label class="form-label">Delivery Status</label>
-                <select class="form-select">
-                    <option>Pending</option>
-                    <option>Dispatched</option>
-                    <option>Delivered</option>
-                </select>
-            </div>
-            <button type="button" class="btn btn-primary">Update Status</button>
+               
         </div>
     </div>
 
-    <h4 class="mt-4">Delivery Records</h4>
-    <div class="alert alert-info">Your delivery records will appear here.</div>
+    <h4>Delivery Records</h4>
+
+    <form asp-action="Deliveries" method="get" class="card card-body mb-3">
+        <label class="form-label">Supplier ID</label>
+        <div class="input-group">
+            <input type="text" name="supplierId" value="@Model.SupplierId"
+                   class="form-control" placeholder="Enter Supplier ID" />
+            <button type="submit" class="btn btn-primary">Load Deliveries</button>
+        </div>
+    </form>
+
+    <div class="card shadow-sm">
+        <div class="card-body table-responsive">
+            <table class="table table-bordered table-hover">
+                <thead class="table-primary">
+                    <tr>
+                        <th>Delivery ID</th>
+                        <th>Quotation ID</th>
+                        <th>Request ID</th>
+                        <th>Tracking Number</th>
+                        <th>Delivery Address</th>
+                        <th>Status</th>
+                        <th>Created</th>
+                        <th>Update Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.Deliveries != null && Model.Deliveries.Any())
+                    {
+                        foreach (var delivery in Model.Deliveries)
+                        {
+                            <tr>
+                                <td>@delivery.Id</td>
+                                <td>@delivery.QuotationId</td>
+                                <td>@delivery.SupplyRequestId</td>
+                                <td>@delivery.TrackingNumber</td>
+                                <td>@delivery.DeliveryAddress</td>
+                                <td>@delivery.Status</td>
+                                <td>@delivery.CreatedAtUtc.ToString("yyyy-MM-dd")</td>
+                                <td>
+                                    <form asp-action="UpdateDeliveryStatus" method="post">
+                                        @Html.AntiForgeryToken()
+                                        
+                                        <input type="hidden" name="deliveryId"
+                                               value="@delivery.Id" />
+
+                                        <select name="status" class="form-select mb-2">
+                                            <option value="Pending">Pending</option>
+                                            <option value="Dispatched">Dispatched</option>
+                                            <option value="InTransit">In Transit</option>
+                                            <option value="Delivered">Delivered</option>
+                                            <option value="Cancelled">Cancelled</option>
+                                        </select>
+
+                                        <input type="text" name="trackingNumber"
+                                               value="@delivery.TrackingNumber"
+                                               class="form-control mb-2"
+                                               placeholder="Tracking number" />
+
+                                        <button type="submit" class="btn btn-sm btn-primary">
+                                            Update
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="8" class="text-center text-muted">
+                                No delivery records found.
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
 </div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

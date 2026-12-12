@@ -1,26 +1,309 @@
-
 @{
     ViewData["Title"] = "Admin Dashboard";
 }
 
 <div class="container mt-4">
-    <h2>Administrator Dashboard</h2>
-    <p>Manage platform users, account status, audit logs and reports.</p>
 
-    <div class="row g-3 mt-3">
-        <div class="col-md-6">
-            <a asp-action="UserAccounts" class="btn btn-primary w-100 p-3">User Accounts</a>
+    <h2>Administrator Dashboard</h2>
+    <p>Monitor AgriConnect platform activities and services.</p>
+
+    <h4 class="mt-4 mb-3">Platform Summary</h4>
+
+    <div class="row g-3">
+
+        <div class="col-md-3">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h6>Total Farmers</h6>
+                    <h3 id="totalFarmers">0</h3>
+                </div>
+            </div>
         </div>
-        <div class="col-md-6">
-            <a asp-action="UserStatus" class="btn btn-success w-100 p-3">User Status</a>
+
+        <div class="col-md-3">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h6>Total Suppliers</h6>
+                    <h3 id="totalSuppliers">0</h3>
+                </div>
+            </div>
         </div>
-        <div class="col-md-6">
-            <a asp-action="AuditLogs" class="btn btn-warning w-100 p-3">Audit Logs</a>
+
+        <div class="col-md-3">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h6>Total Officers</h6>
+                    <h3 id="totalOfficers">0</h3>
+                </div>
+            </div>
         </div>
+
+        <div class="col-md-3">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h6>Total Platform Users</h6>
+                    <h3 id="totalUsers">0</h3>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h6>Supply Requests</h6>
+                    <h3 id="totalSupplyRequests">0</h3>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h6>Quotations</h6>
+                    <h3 id="totalQuotations">0</h3>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h6>Deliveries</h6>
+                    <h3 id="totalDeliveries">0</h3>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h6>Active Services</h6>
+                    <h3 id="activeServices">0</h3>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <h4 class="mt-5 mb-3">Service Health</h4>
+
+    <div class="table-responsive">
+        <table class="table table-bordered table-striped">
+            <thead>
+                <tr>
+                    <th>Service</th>
+                    <th>URL</th>
+                    <th>Status</th>
+                    <th>Last Checked</th>
+                </tr>
+            </thead>
+            <tbody id="serviceHealthTable">
+                <tr>
+                    <td colspan="4">Loading service information...</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <h4 class="mt-5 mb-3">Recent Platform Activities</h4>
+
+    <div class="table-responsive">
+        <table class="table table-bordered table-striped">
+            <thead>
+                <tr>
+                    <th>Activity Type</th>
+                    <th>Description</th>
+                    <th>Source Service</th>
+                    <th>Status</th>
+                    <th>Date</th>
+                </tr>
+            </thead>
+            <tbody id="activitiesTable">
+                <tr>
+                    <td colspan="5">Loading activities...</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <h4 class="mt-5 mb-3">Administration</h4>
+
+    <div class="row g-3">
         <div class="col-md-6">
-            <a asp-action="Reports" class="btn btn-info w-100 p-3">Admin Reports</a>
+            <a asp-action="UserAccounts"
+               class="btn btn-primary w-100 p-3">
+                User Accounts
+            </a>
+        </div>
+
+        <div class="col-md-6">
+            <a asp-action="UserStatus"
+               class="btn btn-success w-100 p-3">
+                User Status
+            </a>
+        </div>
+
+        <div class="col-md-6">
+            <a asp-action="AuditLogs"
+               class="btn btn-warning w-100 p-3">
+                Audit Logs
+            </a>
+        </div>
+
+        <div class="col-md-6">
+            <a asp-action="Reports"
+               class="btn btn-info w-100 p-3">
+                Admin Reports
+            </a>
         </div>
     </div>
 
-    <a asp-controller="Home" asp-action="Index" class="btn btn-secondary mt-4">Back to Home</a>
+    <a asp-controller="Home"
+       asp-action="Index"
+       class="btn btn-secondary mt-4">
+        Back to Home
+    </a>
+
 </div>
+
+@section Scripts {
+<script>
+    async function loadDashboard() {
+        try {
+            const response = await fetch(
+                "http://localhost:5249/api/Admin/dashboard"
+            );
+
+            if (!response.ok) {
+                throw new Error("Dashboard data could not be loaded.");
+            }
+
+            const data = await response.json();
+
+            document.getElementById("totalFarmers").textContent =
+                data.totalFarmers ?? 0;
+
+            document.getElementById("totalSuppliers").textContent =
+                data.totalSuppliers ?? 0;
+
+            document.getElementById("totalOfficers").textContent =
+                data.totalOfficers ?? 0;
+
+            document.getElementById("totalUsers").textContent =
+                data.totalPlatformUsers ?? 0;
+
+            document.getElementById("totalSupplyRequests").textContent =
+                data.totalSupplyRequests ?? 0;
+
+            document.getElementById("totalQuotations").textContent =
+                data.totalQuotations ?? 0;
+
+            document.getElementById("totalDeliveries").textContent =
+                data.totalDeliveries ?? 0;
+
+            document.getElementById("activeServices").textContent =
+                data.activeServices ?? 0;
+        }
+        catch (error) {
+            console.error("Dashboard error:", error);
+        }
+    }
+
+    async function loadServiceHealth() {
+        const table = document.getElementById("serviceHealthTable");
+
+        try {
+            const response = await fetch(
+                "http://localhost:5249/api/Admin/service-health"
+            );
+
+            if (!response.ok) {
+                throw new Error("Service health could not be loaded.");
+            }
+
+            const services = await response.json();
+
+            table.innerHTML = "";
+
+            services.forEach(service => {
+                const row = document.createElement("tr");
+
+                [
+                    service.serviceName,
+                    service.serviceUrl,
+                    service.status,
+                    service.checkedAtUtc
+                        ? new Date(service.checkedAtUtc).toLocaleString()
+                        : "-"
+                ].forEach(value => {
+                    const cell = document.createElement("td");
+                    cell.textContent = value ?? "-";
+                    row.appendChild(cell);
+                });
+
+                table.appendChild(row);
+            });
+        }
+        catch (error) {
+            table.innerHTML =
+                '<tr><td colspan="4">Unable to load service health.</td></tr>';
+            console.error(error);
+        }
+    }
+
+    async function loadActivities() {
+        const table = document.getElementById("activitiesTable");
+
+        try {
+            const response = await fetch(
+                "http://localhost:5249/api/Admin/activities"
+            );
+
+            if (!response.ok) {
+                throw new Error("Activities could not be loaded.");
+            }
+
+            const activities = await response.json();
+
+            table.innerHTML = "";
+
+            if (activities.length === 0) {
+                table.innerHTML =
+                    '<tr><td colspan="5">No recent activities found.</td></tr>';
+                return;
+            }
+
+            activities.forEach(activity => {
+                const row = document.createElement("tr");
+
+                [
+                    activity.activityType,
+                    activity.description,
+                    activity.sourceService,
+                    activity.status,
+                    activity.createdAtUtc
+                        ? new Date(activity.createdAtUtc).toLocaleString()
+                        : "-"
+                ].forEach(value => {
+                    const cell = document.createElement("td");
+                    cell.textContent = value ?? "-";
+                    row.appendChild(cell);
+                });
+
+                table.appendChild(row);
+            });
+        }
+        catch (error) {
+            table.innerHTML =
+                '<tr><td colspan="5">Unable to load activities.</td></tr>';
+            console.error(error);
+        }
+    }
+
+    document.addEventListener("DOMContentLoaded", function () {
+        loadDashboard();
+        loadServiceHealth();
+        loadActivities();
+    });
+</script>
+}

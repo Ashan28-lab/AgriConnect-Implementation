@@ -15,7 +15,7 @@ public class SupplierService : ISupplierService
         _context = context;
     }
 
-    // 1. Register a new supplier
+    // Create Supplier
     public async Task<Supplier> CreateSupplierAsync(
         SupplierCreateDto dto)
     {
@@ -23,10 +23,8 @@ public class SupplierService : ISupplierService
             .AnyAsync(s => s.Email == dto.Email);
 
         if (emailExists)
-        {
             throw new InvalidOperationException(
                 "A supplier with this email already exists.");
-        }
 
         var supplier = new Supplier
         {
@@ -44,7 +42,7 @@ public class SupplierService : ISupplierService
         return supplier;
     }
 
-    // 2. Add a new inventory item
+    // Add Inventory
     public async Task<InventoryItem> AddInventoryItemAsync(
         InventoryItemCreateDto dto)
     {
@@ -52,10 +50,7 @@ public class SupplierService : ISupplierService
             .FindAsync(dto.SupplierId);
 
         if (supplier == null)
-        {
-            throw new KeyNotFoundException(
-                "Supplier not found.");
-        }
+            throw new KeyNotFoundException("Supplier not found.");
 
         var item = new InventoryItem
         {
@@ -74,9 +69,9 @@ public class SupplierService : ISupplierService
         return item;
     }
 
-    // 3. Get inventory items by supplier
-    public async Task<IReadOnlyList<InventoryItem>> GetInventoryAsync(
-        Guid supplierId)
+    // Get Supplier Inventory
+    public async Task<IReadOnlyList<InventoryItem>>
+        GetInventoryAsync(Guid supplierId)
     {
         return await _context.InventoryItems
             .Where(i => i.SupplierId == supplierId)
@@ -84,7 +79,7 @@ public class SupplierService : ISupplierService
             .ToListAsync();
     }
 
-    // 4. Create a quotation
+    // Create Quotation
     public async Task<Quotation> CreateQuotationAsync(
         QuotationCreateDto dto)
     {
@@ -92,22 +87,15 @@ public class SupplierService : ISupplierService
             .FindAsync(dto.SupplierId);
 
         if (supplier == null)
-        {
-            throw new KeyNotFoundException(
-                "Supplier not found.");
-        }
+            throw new KeyNotFoundException("Supplier not found.");
 
         if (dto.SupplyRequestId == Guid.Empty)
-        {
             throw new ArgumentException(
                 "A valid supply request ID is required.");
-        }
 
         if (dto.ValidUntilUtc <= DateTime.UtcNow)
-        {
             throw new ArgumentException(
                 "Quotation validity date must be in the future.");
-        }
 
         var quotation = new Quotation
         {
@@ -129,7 +117,76 @@ public class SupplierService : ISupplierService
         return quotation;
     }
 
-    // 5. Create a delivery
+    // Officer approves or rejects a quotation
+    public async Task<Quotation> UpdateQuotationStatusAsync(
+        Guid quotationId,
+        QuotationStatusUpdateDto dto)
+    {
+        if (dto.OfficerId == Guid.Empty)
+            throw new ArgumentException(
+                "Valid Officer ID is required.");
+
+        var quotation = await _context.Quotations
+            .FirstOrDefaultAsync(q => q.Id == quotationId);
+
+        if (quotation == null)
+            throw new KeyNotFoundException("Quotation not found.");
+
+        var newStatus = dto.Status?.Trim();
+
+        if (!string.Equals(
+                newStatus, "Approved",
+                StringComparison.OrdinalIgnoreCase) &&
+            !string.Equals(
+                newStatus, "Rejected",
+                StringComparison.OrdinalIgnoreCase))
+        {
+            throw new ArgumentException(
+                "Quotation status must be Approved or Rejected.");
+        }
+
+        if (!string.Equals(
+                quotation.Status, "Submitted",
+                StringComparison.OrdinalIgnoreCase))
+        {
+            throw new InvalidOperationException(
+                "Only submitted quotations can be reviewed.");
+        }
+
+        quotation.Status =
+            string.Equals(
+                newStatus, "Approved",
+                StringComparison.OrdinalIgnoreCase)
+                ? "Approved"
+                : "Rejected";
+
+        quotation.ReviewedByOfficerId = dto.OfficerId;
+        quotation.ReviewNotes = dto.ReviewNotes?.Trim() ?? string.Empty;
+        quotation.ReviewedAtUtc = DateTime.UtcNow;
+
+        await _context.SaveChangesAsync();
+
+        return quotation;
+    }
+
+    // Farmer retrieves approved quotations for a supply request
+    public async Task<IReadOnlyList<Quotation>>
+        GetApprovedQuotationsAsync(Guid supplyRequestId)
+    {
+        if (supplyRequestId == Guid.Empty)
+            throw new ArgumentException(
+                "Valid supply request ID is required.");
+
+        return await _context.Quotations
+            .Where(q =>
+                q.SupplyRequestId == supplyRequestId &&
+                q.Status == "Approved" &&
+                q.ValidUntilUtc > DateTime.UtcNow)
+            .OrderBy(q => q.UnitPrice)
+            .ToListAsync();
+    }
+
+    // Create Delivery
     public async Task<Delivery> CreateDeliveryAsync(
         DeliveryCreateDto dto)
     {
@@ -140,10 +197,8 @@ public class SupplierService : ISupplierService
                 q.SupplyRequestId == dto.SupplyRequestId);
 
         if (quotation == null)
-        {
             throw new KeyNotFoundException(
                 "Matching quotation not found.");
-        }
 
         var delivery = new Delivery
         {
@@ -151,7 +206,8 @@ public class SupplierService : ISupplierService
             QuotationId = dto.QuotationId,
             SupplyRequestId = dto.SupplyRequestId,
             DeliveryAddress = dto.DeliveryAddress,
-            TrackingNumber = $"AGR-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}",
+            TrackingNumber =
+                $"AGR-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}",
             Status = "Pending",
             CreatedAtUtc = DateTime.UtcNow
         };
@@ -162,7 +218,7 @@ public class SupplierService : ISupplierService
         return delivery;
     }
 
-    // 6. Update delivery status
+    // Update Delivery Status
     public async Task<Delivery> UpdateDeliveryStatusAsync(
         Guid deliveryId,
         DeliveryStatusUpdateDto dto)
@@ -171,10 +227,7 @@ public class SupplierService : ISupplierService
             .FirstOrDefaultAsync(d => d.Id == deliveryId);
 
         if (delivery == null)
-        {
-            throw new KeyNotFoundException(
-                "Delivery not found.");
-        }
+            throw new KeyNotFoundException("Delivery not found.");
 
         var allowedStatuses = new[]
         {
@@ -188,8 +241,7 @@ public class SupplierService : ISupplierService
         var newStatus = dto.Status.Trim();
 
         if (!allowedStatuses.Contains(
-            newStatus,
-            StringComparer.OrdinalIgnoreCase))
+            newStatus, StringComparer.OrdinalIgnoreCase))
         {
             throw new ArgumentException(
                 "Invalid delivery status.");
@@ -198,36 +250,157 @@ public class SupplierService : ISupplierService
         delivery.Status = newStatus;
 
         if (!string.IsNullOrWhiteSpace(dto.TrackingNumber))
-        {
             delivery.TrackingNumber = dto.TrackingNumber;
-        }
 
         if (newStatus.Equals(
-            "Dispatched",
-            StringComparison.OrdinalIgnoreCase))
-        {
+            "Dispatched", StringComparison.OrdinalIgnoreCase))
             delivery.DispatchedAtUtc = DateTime.UtcNow;
-        }
 
         if (newStatus.Equals(
-            "Delivered",
-            StringComparison.OrdinalIgnoreCase))
-        {
+            "Delivered", StringComparison.OrdinalIgnoreCase))
             delivery.DeliveredAtUtc = DateTime.UtcNow;
-        }
 
         await _context.SaveChangesAsync();
 
         return delivery;
     }
 
-    // 7. Get quotations by supplier
+    // Get Quotations by Supplier
     public async Task<IReadOnlyList<Quotation>>
         GetQuotationsBySupplierAsync(Guid supplierId)
     {
         return await _context.Quotations
             .Where(q => q.SupplierId == supplierId)
             .OrderByDescending(q => q.CreatedAtUtc)
+            .ToListAsync();
+    }
+
+    // Get Deliveries by Supplier
+    public async Task<IReadOnlyList<Delivery>>
+        GetDeliveriesBySupplierAsync(Guid supplierId)
+    {
+        return await _context.Deliveries
+            .Where(d => d.SupplierId == supplierId)
+            .OrderByDescending(d => d.CreatedAtUtc)
+            .ToListAsync();
+    }
+
+    // Receive Farmer Supply Request and distribute by region
+    public async Task<IReadOnlyList<IncomingSupplyRequest>>
+        ReceiveIncomingRequestAsync(
+            IncomingSupplyRequestCreateDto dto)
+    {
+        if (dto.SupplyRequestId == Guid.Empty ||
+            dto.FarmerId == Guid.Empty)
+        {
+            throw new ArgumentException(
+                "Invalid request or farmer ID.");
+        }
+
+        var region = dto.FarmerRegion.Trim();
+
+        var matchingSuppliers = await _context.Suppliers
+            .Where(s => s.Region != null &&
+                s.Region.Trim().ToLower() == region.ToLower())
+            .ToListAsync();
+
+        if (matchingSuppliers.Count == 0)
+            return Array.Empty<IncomingSupplyRequest>();
+
+        var supplierIds = matchingSuppliers
+            .Select(s => s.Id)
+            .ToList();
+
+        var existing = await _context.IncomingSupplyRequests
+            .Where(r =>
+                r.SupplyRequestId == dto.SupplyRequestId &&
+                supplierIds.Contains(r.SupplierId))
+            .Select(r => r.SupplierId)
+            .ToListAsync();
+
+        var newRequests = matchingSuppliers
+            .Where(s => !existing.Contains(s.Id))
+            .Select(s => new IncomingSupplyRequest
+            {
+                Id = Guid.NewGuid(),
+                SupplyRequestId = dto.SupplyRequestId,
+                FarmerId = dto.FarmerId,
+                SupplierId = s.Id,
+                FarmerName = dto.FarmerName.Trim(),
+                FarmerRegion = region,
+                ItemName = dto.ItemName.Trim(),
+                Quantity = dto.Quantity,
+                Unit = dto.Unit.Trim(),
+                DeliveryLocation = dto.DeliveryLocation.Trim(),
+                PreferredDeliveryDate = dto.PreferredDeliveryDate,
+                Status = "Received",
+                ReceivedAtUtc = DateTime.UtcNow
+            })
+            .ToList();
+
+        if (newRequests.Count > 0)
+        {
+            _context.IncomingSupplyRequests.AddRange(newRequests);
+            await _context.SaveChangesAsync();
+        }
+
+        return await _context.IncomingSupplyRequests
+            .Where(r =>
+                r.SupplyRequestId == dto.SupplyRequestId &&
+                supplierIds.Contains(r.SupplierId))
+            .ToListAsync();
+    }
+
+    // Get incoming requests for one Supplier
+    public async Task<IReadOnlyList<IncomingSupplyRequest>>
+        GetIncomingRequestsAsync(Guid supplierId)
+    {
+        var supplierExists = await _context.Suppliers
+            .AnyAsync(s => s.Id == supplierId);
+
+        if (!supplierExists)
+            throw new KeyNotFoundException("Supplier not found.");
+
+        return await _context.IncomingSupplyRequests
+            .Where(r => r.SupplierId == supplierId)
+            .OrderByDescending(r => r.ReceivedAtUtc)
+            .ToListAsync();
+    }
+
+    // Get all quotations waiting for Officer review
+    public async Task<IReadOnlyList<Quotation>>
+        GetSubmittedQuotationsAsync()
+    {
+        return await _context.Quotations
+            .AsNoTracking()
+            .Where(q => q.Status == "Submitted")
+            .OrderBy(q => q.CreatedAtUtc)
+            .ToListAsync();
+    }
+
+    // ==================================================
+    // ADMIN: GET ALL INCOMING SUPPLY REQUESTS
+    // ==================================================
+
+    public async Task<IReadOnlyList<IncomingSupplyRequest>>
+        GetAllIncomingRequestsAsync()
+    {
+        return await _context.IncomingSupplyRequests
+            .AsNoTracking()
+            .OrderByDescending(r => r.ReceivedAtUtc)
+            .ToListAsync();
+    }
+
+    // ==================================================
+    // ADMIN: GET ALL DELIVERIES
+    // ==================================================
+
+    public async Task<IReadOnlyList<Delivery>>
+        GetAllDeliveriesAsync()
+    {
+        return await _context.Deliveries
+            .AsNoTracking()
+            .OrderByDescending(d => d.CreatedAtUtc)
             .ToListAsync();
     }
 }
