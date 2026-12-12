@@ -1,42 +1,184 @@
+@model AgriConnect.Client.Models.SupplierQuotationPageViewModel
 
 @{
-    ViewData["Title"] = "Quotations";
+    ViewData["Title"] = "Supplier Quotations";
 }
 
 <div class="container mt-4">
-    <a asp-action="Index" class="btn btn-outline-secondary mb-3">← Back to Supplier Dashboard</a>
+
+    <a asp-action="Index" class="btn btn-outline-secondary mb-3">
+        Back to Supplier Dashboard
+    </a>
 
     <h2 class="text-primary">Create Quotation</h2>
-    <p class="text-muted">Prepare quotations for farmer supply requests.</p>
+    <p class="text-muted">Submit quotations for farmer supply requests.</p>
 
-    <div class="card shadow-sm mt-3">
+    @if (TempData["Message"] != null)
+    {
+        <div class="alert @(TempData["Success"] as bool? == true ? "alert-success" : "alert-danger")">
+            @TempData["Message"]
+        </div>
+    }
+
+    @if (ViewBag.Message != null)
+    {
+        <div class="alert alert-info">@ViewBag.Message</div>
+    }
+
+    <div class="card shadow-sm mb-4">
         <div class="card-body">
-            <form>
+
+            <form asp-action="CreateQuotation" method="post">
+
+                @Html.AntiForgeryToken()
+
                 <div class="mb-3">
-                    <label class="form-label">Supply Request ID</label>
-                    <input type="text" class="form-control" placeholder="Enter supply request ID" />
+                    <label asp-for="SupplierId" class="form-label">
+                        Supplier ID
+                    </label>
+                    <input asp-for="SupplierId"
+                           class="form-control"
+                           placeholder="Enter Supplier ID" />
+                    <span asp-validation-for="SupplierId"
+                          class="text-danger"></span>
                 </div>
+
                 <div class="mb-3">
-                    <label class="form-label">Unit Price (Rs.)</label>
-                    <input type="number" min="0" step="0.01" class="form-control" />
+                    <label asp-for="SupplyRequestId" class="form-label">
+                        Supply Request ID
+                    </label>
+                    <input asp-for="SupplyRequestId"
+                           class="form-control"
+                           placeholder="Enter Supply Request ID" />
+                    <span asp-validation-for="SupplyRequestId"
+                          class="text-danger"></span>
                 </div>
+
                 <div class="mb-3">
-                    <label class="form-label">Available Quantity</label>
-                    <input type="number" min="1" class="form-control" />
+                    <label asp-for="UnitPrice" class="form-label">
+                        Unit Price (Rs.)
+                    </label>
+                    <input asp-for="UnitPrice"
+                           type="number"
+                           step="0.01"
+                           min="0.01"
+                           class="form-control" />
+                    <span asp-validation-for="UnitPrice"
+                          class="text-danger"></span>
                 </div>
+
                 <div class="mb-3">
-                    <label class="form-label">Estimated Delivery Date</label>
-                    <input type="date" class="form-control" />
+                    <label asp-for="AvailableQuantity" class="form-label">
+                        Available Quantity
+                    </label>
+                    <input asp-for="AvailableQuantity"
+                           type="number"
+                           step="0.01"
+                           min="0.01"
+                           class="form-control" />
+                    <span asp-validation-for="AvailableQuantity"
+                          class="text-danger"></span>
                 </div>
+
                 <div class="mb-3">
-                    <label class="form-label">Quotation Valid Until</label>
-                    <input type="date" class="form-control" />
+                    <label asp-for="Unit" class="form-label">Unit</label>
+                    <input asp-for="Unit"
+                           class="form-control"
+                           placeholder="kg, bags, litres..." />
+                    <span asp-validation-for="Unit"
+                          class="text-danger"></span>
                 </div>
-                <button type="button" class="btn btn-primary">Submit Quotation</button>
+
+                <div class="mb-3">
+                    <label asp-for="EstimatedDeliveryDate" class="form-label">
+                        Estimated Delivery Date
+                    </label>
+                    <input asp-for="EstimatedDeliveryDate"
+                           type="date"
+                           class="form-control" />
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="ValidUntilUtc" class="form-label">
+                        Quotation Valid Until
+                    </label>
+                    <input asp-for="ValidUntilUtc"
+                           type="date"
+                           class="form-control" />
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Notes" class="form-label">Notes</label>
+                    <textarea asp-for="Notes"
+                              class="form-control"
+                              rows="3"></textarea>
+                </div>
+
+                <button type="submit" class="btn btn-primary">
+                    Submit Quotation
+                </button>
+
             </form>
+
         </div>
     </div>
 
-    <h4 class="mt-4">My Quotations</h4>
-    <div class="alert alert-info">Your submitted quotations will appear here.</div>
+    <h4>My Quotations</h4>
+
+    <div class="card shadow-sm">
+        <div class="card-body table-responsive">
+
+            <table class="table table-bordered table-hover">
+
+                <thead class="table-primary">
+                    <tr>
+                        <th>Quotation ID</th>
+                        <th>Request ID</th>
+                        <th>Unit Price</th>
+                        <th>Available Quantity</th>
+                        <th>Unit</th>
+                        <th>Estimated Delivery</th>
+                        <th>Valid Until</th>
+                        <th>Status</th>
+                        <th>Officer Review</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @if (Model.Quotations != null && Model.Quotations.Any())
+                    {
+                        foreach (var quotation in Model.Quotations)
+                        {
+                            <tr>
+                                <td>@quotation.Id</td>
+                                <td>@quotation.SupplyRequestId</td>
+                                <td>@quotation.UnitPrice.ToString("N2")</td>
+                                <td>@quotation.AvailableQuantity</td>
+                                <td>@quotation.Unit</td>
+                                <td>@quotation.EstimatedDeliveryDate.ToString("yyyy-MM-dd")</td>
+                                <td>@quotation.ValidUntilUtc.ToString("yyyy-MM-dd")</td>
+                                <td>@quotation.Status</td>
+                                <td>@quotation.ReviewNotes</td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="9" class="text-center text-muted">
+                                No quotations found.
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+
+            </table>
+
+        </div>
+    </div>
+
 </div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
