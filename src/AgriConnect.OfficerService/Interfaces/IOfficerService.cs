@@ -1,7 +1,4 @@
 
-using System;
-using System.Collections.Generic;
-using System.Threading.Tasks;
 using AgriConnect.OfficerService.DTOs;
 using AgriConnect.OfficerService.Entities;
 
@@ -14,6 +11,9 @@ public interface IOfficerService
     Task<RequestReview> ReviewSupplyRequestAsync(
         RequestReviewCreateDto dto);
 
+    Task<RequestReview> ReviewQuotationAsync(
+        QuotationReviewCreateDto dto);
+
     Task<IReadOnlyList<RequestReview>> GetReviewsByOfficerAsync(
         Guid officerId);
 
@@ -22,4 +22,13 @@ public interface IOfficerService
 
     Task<IReadOnlyList<Recommendation>>
         GetRecommendationsForFarmerAsync(Guid farmerId);
+
+    
+    Task<IReadOnlyList<SupplierQuotationDto>>
+        GetSubmittedQuotationsAsync();
+
+    Task<SupplierQuotationDto> ReviewSupplierQuotationAsync(
+        Guid quotationId,
+        QuotationReviewCreateDto dto);
+
 }

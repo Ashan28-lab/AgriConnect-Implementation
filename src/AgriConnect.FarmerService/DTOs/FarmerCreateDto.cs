@@ -19,4 +19,8 @@ public class FarmerCreateDto
 
     [StringLength(250)]
     public string Address { get; set; } = string.Empty;
+
+    [Required]
+    [StringLength(100)]
+    public string Region { get; set; } = string.Empty;
 }

@@ -1,3 +1,4 @@
+
 using System.ComponentModel.DataAnnotations;
 
 namespace AgriConnect.FarmerService.Entities;
@@ -20,6 +21,10 @@ public class Farmer
 
     [StringLength(250)]
     public string Address { get; set; } = string.Empty;
+
+    [Required]
+    [StringLength(100)]
+    public string Region { get; set; } = string.Empty;
 
     public DateTime CreatedAtUtc { get; set; } = DateTime.UtcNow;
 }

@@ -1,6 +1,6 @@
 
-using Microsoft.EntityFrameworkCore;
 using System.Net.Http.Json;
+using Microsoft.EntityFrameworkCore;
 using AgriConnect.OfficerService.Data;
 using AgriConnect.OfficerService.DTOs;
 using AgriConnect.OfficerService.Entities;
@@ -12,16 +12,18 @@ public class OfficerService : IOfficerService
 {
     private readonly OfficerDbContext _context;
     private readonly IHttpClientFactory _httpClientFactory;
+    private readonly ILogger<OfficerService> _logger;
 
     public OfficerService(
         OfficerDbContext context,
-        IHttpClientFactory httpClientFactory)
+        IHttpClientFactory httpClientFactory,
+        ILogger<OfficerService> logger)
     {
         _context = context;
         _httpClientFactory = httpClientFactory;
+        _logger = logger;
     }
 
-    // 1. Create a new Officer
     public async Task<Officer> CreateOfficerAsync(
         OfficerCreateDto dto)
     {
@@ -39,8 +41,7 @@ public class OfficerService : IOfficerService
         return officer;
     }
 
-    // 2. Review a Farmer Supply Request
-    //    Also update the status in Farmer Service
+    // Existing request-level review.
     public async Task<RequestReview> ReviewSupplyRequestAsync(
         RequestReviewCreateDto dto)
     {
@@ -48,70 +49,37 @@ public class OfficerService : IOfficerService
             .AnyAsync(o => o.Id == dto.OfficerId);
 
         if (!officerExists)
-        {
-            throw new InvalidOperationException(
-                "Officer not found.");
-        }
+            throw new InvalidOperationException("Officer not found.");
 
         if (dto.SupplyRequestId == Guid.Empty)
-        {
             throw new ArgumentException(
                 "A valid Supply Request ID is required.");
-        }
 
-        var decision = (dto.Decision ?? string.Empty).Trim();
+        var decision = NormalizeDecision(dto.Decision);
 
-        string normalizedDecision = decision.ToLowerInvariant() switch
+        if (decision == "Approved" || decision == "Rejected")
         {
-            "pending" => "Pending",
-            "approved" => "Approved",
-            "rejected" => "Rejected",
-            _ => string.Empty
-        };
-
-        if (string.IsNullOrEmpty(normalizedDecision))
-        {
-            throw new ArgumentException(
-                "Decision must be Pending, Approved, or Rejected.");
-        }
-
-        // Update Farmer Database when decision is Approved or Rejected
-        // Pending decisions do not change the Farmer request status.
-        if (normalizedDecision == "Approved" ||
-            normalizedDecision == "Rejected")
-        {
-            var client = _httpClientFactory.CreateClient(
-                "FarmerService");
-
-            var statusData = new
-            {
-                Status = normalizedDecision
-            };
+            var client = _httpClientFactory.CreateClient("FarmerService");
 
             var response = await client.PutAsJsonAsync(
                 $"api/SupplyRequest/by-id/{dto.SupplyRequestId}/status",
-                statusData);
+                new { Status = decision });
 
             if (!response.IsSuccessStatusCode)
             {
-                var errorDetails =
-                    await response.Content.ReadAsStringAsync();
+                var details = await response.Content.ReadAsStringAsync();
 
                 throw new HttpRequestException(
-                    $"Farmer Service status update failed. " +
-                    $"HTTP {(int)response.StatusCode}. {errorDetails}",
-                    null,
-                    response.StatusCode);
+                    $"Farmer Service status update failed: {details}");
             }
         }
 
-        // Save the review in Officer Database
         var review = new RequestReview
         {
             SupplyRequestId = dto.SupplyRequestId,
             OfficerId = dto.OfficerId,
             ComplianceStatus = dto.ComplianceStatus,
-            Decision = normalizedDecision,
+            Decision = decision,
             ReviewNotes = dto.ReviewNotes,
             ReviewedAtUtc = DateTime.UtcNow
         };
@@ -122,17 +90,87 @@ public class OfficerService : IOfficerService
         return review;
     }
 
-    // 3. Get all reviews by Officer ID
+    // New quotation-level review.
+    public async Task<RequestReview> ReviewQuotationAsync(
+        QuotationReviewCreateDto dto)
+    {
+        if (dto.QuotationId == Guid.Empty ||
+            dto.SupplyRequestId == Guid.Empty ||
+            dto.OfficerId == Guid.Empty)
+        {
+            throw new ArgumentException(
+                "Quotation, Supply Request and Officer IDs are required.");
+        }
+
+        var officerExists = await _context.Officers
+            .AnyAsync(o => o.Id == dto.OfficerId);
+
+        if (!officerExists)
+            throw new InvalidOperationException("Officer not found.");
+
+        var decision = NormalizeDecision(dto.Decision);
+
+        if (decision == "Pending")
+            throw new ArgumentException(
+                "A quotation review must be Approved or Rejected.");
+
+        // Ask Supplier Service to update the quotation decision.
+        var supplierClient =
+            _httpClientFactory.CreateClient("SupplierService");
+
+        var supplierResponse = await supplierClient.PutAsJsonAsync(
+            $"api/Supplier/quotations/{dto.QuotationId}/status",
+            new
+            {
+                Status = decision,
+                ReviewNotes = dto.ReviewNotes,
+                OfficerId = dto.OfficerId
+            });
+
+        if (!supplierResponse.IsSuccessStatusCode)
+        {
+            var details =
+                await supplierResponse.Content.ReadAsStringAsync();
+
+            throw new HttpRequestException(
+                $"Supplier Service quotation update failed. " +
+                $"HTTP {(int)supplierResponse.StatusCode}: {details}");
+        }
+
+        // Save the review only after Supplier Service accepts the decision.
+        var review = new RequestReview
+        {
+            SupplyRequestId = dto.SupplyRequestId,
+            QuotationId = dto.QuotationId,
+            OfficerId = dto.OfficerId,
+            ComplianceStatus = "Reviewed",
+            Decision = decision,
+            ReviewNotes = dto.ReviewNotes,
+            ReviewedAtUtc = DateTime.UtcNow
+        };
+
+        await _context.RequestReviews.AddAsync(review);
+        await _context.SaveChangesAsync();
+
+        _logger.LogInformation(
+            "Officer {OfficerId} {Decision} quotation {QuotationId}",
+            dto.OfficerId,
+            decision,
+            dto.QuotationId);
+
+        return review;
+    }
+
     public async Task<IReadOnlyList<RequestReview>>
         GetReviewsByOfficerAsync(Guid officerId)
     {
         return await _context.RequestReviews
             .AsNoTracking()
             .Where(r => r.OfficerId == officerId)
+            .OrderByDescending(r => r.CreatedAtUtc)
             .ToListAsync();
     }
 
-    // 4. Create a Recommendation for a Farmer
     public async Task<Recommendation> CreateRecommendationAsync(
         RecommendationCreateDto dto)
     {
@@ -151,7 +189,6 @@ public class OfficerService : IOfficerService
         return recommendation;
     }
 
-    // 5. Get published Recommendations for a Farmer
     public async Task<IReadOnlyList<Recommendation>>
         GetRecommendationsForFarmerAsync(Guid farmerId)
     {
@@ -160,4 +197,115 @@ public class OfficerService : IOfficerService
             .Where(r => r.FarmerId == farmerId && r.IsPublished)
             .ToListAsync();
     }
+
+    private static string NormalizeDecision(string? decision)
+    {
+        return (decision ?? string.Empty).Trim().ToLowerInvariant() switch
+        {
+            "pending" => "Pending",
+            "approved" => "Approved",
+            "rejected" => "Rejected",
+            _ => throw new ArgumentException(
+                "Decision must be Pending, Approved, or Rejected.")
+        };
+    }
+
+    // Get submitted quotations from Supplier Service
+    public async Task<IReadOnlyList<SupplierQuotationDto>>
+        GetSubmittedQuotationsAsync()
+    {
+        var client = _httpClientFactory.CreateClient(
+            "SupplierService");
+
+        var response = await client.GetAsync(
+            "api/Supplier/quotations/submitted");
+
+        if (!response.IsSuccessStatusCode)
+        {
+            var errorDetails =
+                await response.Content.ReadAsStringAsync();
+
+            throw new HttpRequestException(
+                $"Unable to retrieve submitted quotations. " +
+                $"HTTP {(int)response.StatusCode}. {errorDetails}");
+        }
+
+        var quotations =
+            await response.Content
+                .ReadFromJsonAsync<List<SupplierQuotationDto>>();
+
+        return quotations ?? new List<SupplierQuotationDto>();
+    }
+
+    // Officer approves or rejects a Supplier quotation
+    public async Task<SupplierQuotationDto>
+        ReviewSupplierQuotationAsync(
+            Guid quotationId,
+            QuotationReviewCreateDto dto)
+    {
+        if (quotationId == Guid.Empty)
+        {
+            throw new ArgumentException(
+                "A valid quotation ID is required.");
+        }
+
+        var officerExists = await _context.Officers
+            .AnyAsync(o => o.Id == dto.OfficerId);
+
+        if (!officerExists)
+        {
+            throw new InvalidOperationException(
+                "Officer not found.");
+        }
+
+        var status = dto.Status.Trim();
+
+        if (!status.Equals(
+                "Approved",
+                StringComparison.OrdinalIgnoreCase) &&
+            !status.Equals(
+                "Rejected",
+                StringComparison.OrdinalIgnoreCase))
+        {
+            throw new ArgumentException(
+                "Status must be Approved or Rejected.");
+        }
+
+        var client = _httpClientFactory.CreateClient(
+            "SupplierService");
+
+        var requestData = new
+        {
+            OfficerId = dto.OfficerId,
+            Status = status.Equals(
+                "Approved",
+                StringComparison.OrdinalIgnoreCase)
+                ? "Approved"
+                : "Rejected",
+            ReviewNotes = dto.ReviewNotes
+        };
+
+        var response = await client.PutAsJsonAsync(
+            $"api/Supplier/quotations/{quotationId}/status",
+            requestData);
+
+        if (!response.IsSuccessStatusCode)
+        {
+            var errorDetails =
+                await response.Content.ReadAsStringAsync();
+
+            throw new HttpRequestException(
+                $"Supplier quotation review failed. " +
+                $"HTTP {(int)response.StatusCode}. {errorDetails}");
+        }
+
+        var updatedQuotation =
+            await response.Content
+                .ReadFromJsonAsync<SupplierQuotationDto>();
+
+        return updatedQuotation
+            ?? throw new InvalidOperationException(
+                "Supplier Service returned an empty response.");
+    }
+
 }

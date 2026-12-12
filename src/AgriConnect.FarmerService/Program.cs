@@ -1,3 +1,4 @@
+
 using Microsoft.EntityFrameworkCore;
 using AgriConnect.FarmerService.Data;
 using Scalar.AspNetCore;
@@ -14,17 +15,39 @@ var farmerConnection =
 builder.Services.AddDbContext<FarmerDbContext>(options =>
     options.UseSqlServer(farmerConnection));
 
-// Add services to the container.
-
-builder.Services.AddControllers();
-// Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
-builder.Services.AddOpenApi();
-
+// Register application services
 builder.Services.AddScoped<IFarmerService, FarmerService>();
 builder.Services.AddScoped<IOrderService, OrderService>();
+
+// Register Supplier Service HTTP client
+builder.Services.AddHttpClient<SupplierQuotationApiClient>(client =>
+{
+    var supplierUrl =
+        builder.Configuration["ServiceUrls:SupplierService"]
+        ?? "http://localhost:5091/";
+
+    client.BaseAddress = new Uri(supplierUrl);
+    client.Timeout = TimeSpan.FromSeconds(30);
+});
+
+// Register Supplier request notification client
+builder.Services.AddHttpClient<SupplierApiClient>(client =>
+{
+    var supplierUrl =
+        builder.Configuration["ServiceUrls:SupplierService"]
+        ?? "http://localhost:5091/";
+
+    client.BaseAddress = new Uri(supplierUrl);
+    client.Timeout = TimeSpan.FromSeconds(30);
+});
+
+// Add controllers and OpenAPI
+builder.Services.AddControllers();
+builder.Services.AddOpenApi();
+
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
+// Configure HTTP request pipeline
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
@@ -38,4 +61,3 @@ app.UseAuthorization();
 app.MapControllers();
 
 app.Run();
-

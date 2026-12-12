@@ -5,51 +5,50 @@ using AgriConnect.FarmerService.Data;
 using AgriConnect.FarmerService.DTOs;
 using AgriConnect.FarmerService.Entities;
 
-namespace AgriConnect.FarmerService.Controllers
+namespace AgriConnect.FarmerService.Controllers;
+
+[ApiController]
+[Route("api/[controller]")]
+public class FarmerController : ControllerBase
 {
-    [ApiController]
-    [Route("api/[controller]")]
-    public class FarmerController : ControllerBase
+    private readonly FarmerDbContext _context;
+
+    public FarmerController(FarmerDbContext context)
     {
-        private readonly FarmerDbContext _context;
+        _context = context;
+    }
 
-        public FarmerController(FarmerDbContext context)
+    [HttpPost]
+    public async Task<IActionResult> CreateFarmer(
+        [FromBody] FarmerCreateDto dto)
+    {
+        var email = dto.Email.Trim().ToLowerInvariant();
+
+        var existingFarmer = await _context.Farmers
+            .AnyAsync(f => f.Email.ToLower() == email);
+
+        if (existingFarmer)
         {
-            _context = context;
+            return Conflict("A farmer with this email already exists.");
         }
 
-        [HttpPost]
-        public async Task<IActionResult> CreateFarmer(
-            [FromBody] FarmerCreateDto dto)
+        var farmer = new Farmer
         {
-            if (!ModelState.IsValid)
-            {
-                return BadRequest(ModelState);
-            }
+            Id = Guid.NewGuid(),
+            FullName = dto.FullName.Trim(),
+            Email = email,
+            PhoneNumber = dto.PhoneNumber.Trim(),
+            Address = dto.Address.Trim(),
+            Region = dto.Region.Trim(),
+            CreatedAtUtc = DateTime.UtcNow
+        };
 
-            var existingFarmer = await _context.Farmers
-                .AnyAsync(f => f.Email == dto.Email);
+        _context.Farmers.Add(farmer);
+        await _context.SaveChangesAsync();
 
-            if (existingFarmer)
-            {
-                return Conflict("A farmer with this email already exists.");
-            }
-
-            var farmer = new Farmer
-            {
-                Id = Guid.NewGuid(),
-                FullName = dto.FullName,
-                Email = dto.Email,
-                PhoneNumber = dto.PhoneNumber,
-                Address = dto.Address,
-                CreatedAtUtc = DateTime.UtcNow
-            };
-
-            _context.Farmers.Add(farmer);
-
-            await _context.SaveChangesAsync();
-
-            return Ok(farmer);
-        }
+        return CreatedAtAction(
+            nameof(CreateFarmer),
+            new { id = farmer.Id },
+            farmer);
     }
 }

@@ -7,7 +7,7 @@
 
 <div class="container mt-4">
     <h2>Farmer Profile</h2>
-    <p>Enter your personal information below.</p>
+    <p>Enter your personal information and region below.</p>
 
     @if (ViewBag.Message != null)
     {
@@ -17,37 +17,60 @@
     }
 
     <form asp-controller="Farmer" asp-action="Profile" method="post">
+        @Html.AntiForgeryToken()
 
         <div asp-validation-summary="ModelOnly" class="text-danger"></div>
 
         <div class="mb-3">
-            <label asp-for="FullName" class="form-label">Full Name</label>
-            <input asp-for="FullName" class="form-control" placeholder="Enter full name" />
+            <label asp-for="FullName" class="form-label"></label>
+            <input asp-for="FullName" class="form-control"
+                   placeholder="Enter full name" />
             <span asp-validation-for="FullName" class="text-danger"></span>
         </div>
 
         <div class="mb-3">
-            <label asp-for="Email" class="form-label">Email</label>
-            <input asp-for="Email" class="form-control" placeholder="Enter email" />
+            <label asp-for="Email" class="form-label"></label>
+            <input asp-for="Email" class="form-control"
+                   placeholder="Enter email" />
             <span asp-validation-for="Email" class="text-danger"></span>
         </div>
 
         <div class="mb-3">
-            <label asp-for="PhoneNumber" class="form-label">Phone Number</label>
-            <input asp-for="PhoneNumber" class="form-control" placeholder="Enter phone number" />
+            <label asp-for="PhoneNumber" class="form-label"></label>
+            <input asp-for="PhoneNumber" class="form-control"
+                   placeholder="Enter phone number" />
             <span asp-validation-for="PhoneNumber" class="text-danger"></span>
         </div>
 
         <div class="mb-3">
-            <label asp-for="Address" class="form-label">Address</label>
-            <input asp-for="Address" class="form-control" placeholder="Enter address" />
+            <label asp-for="Address" class="form-label"></label>
+            <input asp-for="Address" class="form-control"
+                   placeholder="Enter full address" />
             <span asp-validation-for="Address" class="text-danger"></span>
         </div>
 
-        <button type="submit" class="btn btn-primary">Save Profile</button>
+        <div class="mb-3">
+            <label asp-for="Region" class="form-label">Region / District</label>
+            <input asp-for="Region" class="form-control"
+                   placeholder="Example: Kurunegala" />
+            <span asp-validation-for="Region" class="text-danger"></span>
+            <small class="form-text text-muted">
+                Enter your district or service region. Suppliers in the
+                same region can receive your supply requests.
+            </small>
+        </div>
 
-        <a asp-controller="Farmer" asp-action="Index" class="btn btn-secondary">
+        <button type="submit" class="btn btn-primary">
+            Save Profile
+        </button>
+
+        <a asp-controller="Farmer" asp-action="Index"
+           class="btn btn-secondary">
             Back to Farmer Dashboard
         </a>
     </form>
 </div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

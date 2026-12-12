@@ -28,14 +28,59 @@ public class OfficerController : ControllerBase
     public async Task<IActionResult> ReviewSupplyRequest(
         [FromBody] RequestReviewCreateDto dto)
     {
-        var result = await _officerService.ReviewSupplyRequestAsync(dto);
-        return Ok(result);
+        try
+        {
+            var result =
+                await _officerService.ReviewSupplyRequestAsync(dto);
+
+            return Ok(result);
+        }
+        catch (InvalidOperationException ex)
+        {
+            return NotFound(new { message = ex.Message });
+        }
+        catch (ArgumentException ex)
+        {
+            return BadRequest(new { message = ex.Message });
+        }
+        catch (HttpRequestException ex)
+        {
+            return StatusCode(502, new { message = ex.Message });
+        }
+    }
+
+    // New: review a specific Supplier quotation.
+    [HttpPost("quotation-review")]
+    public async Task<IActionResult> ReviewQuotation(
+        [FromBody] QuotationReviewCreateDto dto)
+    {
+        try
+        {
+            var result =
+                await _officerService.ReviewQuotationAsync(dto);
+
+            return Ok(result);
+        }
+        catch (InvalidOperationException ex)
+        {
+            return NotFound(new { message = ex.Message });
+        }
+        catch (ArgumentException ex)
+        {
+            return BadRequest(new { message = ex.Message });
+        }
+        catch (HttpRequestException ex)
+        {
+            return StatusCode(502, new { message = ex.Message });
+        }
     }
 
     [HttpGet("{officerId:guid}/reviews")]
     public async Task<IActionResult> GetReviews(Guid officerId)
     {
-        var result = await _officerService.GetReviewsByOfficerAsync(officerId);
+        var result =
+            await _officerService.GetReviewsByOfficerAsync(officerId);
+
         return Ok(result);
     }
 
@@ -43,14 +88,73 @@ public class OfficerController : ControllerBase
     public async Task<IActionResult> CreateRecommendation(
         [FromBody] RecommendationCreateDto dto)
     {
-        var result = await _officerService.CreateRecommendationAsync(dto);
+        var result =
+            await _officerService.CreateRecommendationAsync(dto);
+
         return Ok(result);
     }
 
     [HttpGet("farmer/{farmerId:guid}/recommendations")]
     public async Task<IActionResult> GetRecommendations(Guid farmerId)
     {
-        var result = await _officerService.GetRecommendationsForFarmerAsync(farmerId);
+        var result =
+            await _officerService.GetRecommendationsForFarmerAsync(farmerId);
+
         return Ok(result);
     }
+
+
+    // Get submitted Supplier quotations for Officer review
+    [HttpGet("quotations/submitted")]
+    public async Task<IActionResult> GetSubmittedQuotations()
+    {
+        try
+        {
+            var result =
+                await _officerService.GetSubmittedQuotationsAsync();
+
+            return Ok(result);
+        }
+        catch (HttpRequestException ex)
+        {
+            return StatusCode(
+                StatusCodes.Status502BadGateway,
+                new { message = ex.Message });
+        }
+    }
+
+    // Approve or reject a Supplier quotation
+    [HttpPut("quotations/{quotationId:guid}/review")]
+    public async Task<IActionResult> ReviewSupplierQuotation(
+        Guid quotationId,
+        [FromBody] QuotationReviewCreateDto dto)
+    {
+        try
+        {
+            var result =
+                await _officerService.ReviewSupplierQuotationAsync(
+                    quotationId, dto);
+
+            return Ok(result);
+        }
+        catch (KeyNotFoundException ex)
+        {
+            return NotFound(new { message = ex.Message });
+        }
+        catch (ArgumentException ex)
+        {
+            return BadRequest(new { message = ex.Message });
+        }
+        catch (InvalidOperationException ex)
+        {
+            return Conflict(new { message = ex.Message });
+        }
+        catch (HttpRequestException ex)
+        {
+            return StatusCode(
+                StatusCodes.Status502BadGateway,
+                new { message = ex.Message });
+        }
+    }
+
 }

@@ -1,3 +1,4 @@
+
 using AgriConnect.FarmerService.DTOs;
 using AgriConnect.FarmerService.Interfaces;
 using Microsoft.AspNetCore.Mvc;
@@ -42,10 +43,31 @@ namespace AgriConnect.FarmerService.Controllers
         }
 
         [HttpGet("farmer/{farmerId:guid}")]
-        public async Task<IActionResult> GetOrdersByFarmer(Guid farmerId)
+        public async Task<IActionResult> GetOrdersByFarmer(
+            Guid farmerId)
         {
-            var orders = await _orderService.GetOrdersByFarmerAsync(farmerId);
+            var orders =
+                await _orderService.GetOrdersByFarmerAsync(farmerId);
+
             return Ok(orders);
+        }
+
+        [HttpGet("supply-request/{supplyRequestId:guid}/approved-quotations")]
+        public async Task<IActionResult> GetApprovedQuotations(
+            Guid supplyRequestId)
+        {
+            try
+            {
+                var quotations =
+                    await _orderService.GetApprovedQuotationsAsync(
+                        supplyRequestId);
+
+                return Ok(quotations);
+            }
+            catch (InvalidOperationException ex)
+            {
+                return NotFound(new { message = ex.Message });
+            }
         }
     }
 }

@@ -7,8 +7,11 @@ public class RequestReview
 {
     public Guid Id { get; set; } = Guid.NewGuid();
 
-    // Reference to the request in Farmer Service
+    // Reference to the Farmer Service request.
     public Guid SupplyRequestId { get; set; }
+
+    // Reference to the Supplier Service quotation.
+    public Guid? QuotationId { get; set; }
 
     public Guid OfficerId { get; set; }
 

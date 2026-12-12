@@ -14,3 +14,7 @@ secrets.json
 *.ldf
 *.db
 *.log
+# Local backup files
+/AgriconnectImplementationBackup/
+/src.zip
+/src (2).zip
