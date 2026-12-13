@@ -1,26 +1,88 @@
+@using System.Text.Json
 
 @{
     ViewData["Title"] = "Audit Logs";
+    var logs = ViewBag.AuditLogs as List<JsonElement>
+               ?? new List<JsonElement>();
 }
 
 <div class="container mt-4">
+
     <h2>System Audit Logs</h2>
 
-    <table class="table table-bordered table-striped mt-3">
-        <thead>
-            <tr>
-                <th>Log ID</th>
-                <th>User ID</th>
-                <th>Activity</th>
-                <th>Date</th>
-            </tr>
-        </thead>
-        <tbody>
-            <tr>
-                <td colspan="4" class="text-center">No audit logs available yet.</td>
-            </tr>
-        </tbody>
-    </table>
+    @if (ViewBag.AuditError != null)
+    {
+        <div class="alert alert-danger">
+            Unable to load audit logs: @ViewBag.AuditError
+        </div>
+    }
 
-    <a asp-action="Index" class="btn btn-secondary mt-3">Back to Admin Dashboard</a>
+    <div class="card p-3 mt-3">
+
+        <div class="d-flex justify-content-between mb-3">
+            <h5>Audit History</h5>
+            <span class="badge bg-primary">
+                Total Records: @logs.Count
+            </span>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-bordered table-striped">
+
+                <thead>
+                    <tr>
+                        <th>Log ID</th>
+                        <th>Admin User ID</th>
+                        <th>Action</th>
+                        <th>Target Type</th>
+                        <th>Description</th>
+                        <th>Date</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @if (logs.Count > 0)
+                    {
+                        foreach (var log in logs)
+                        {
+                            <tr>
+                                <td>
+                                    @(log.GetProperty("id").ToString())
+                                </td>
+                                <td>
+                                    @(log.GetProperty("adminUserId").ToString())
+                                </td>
+                                <td>
+                                    @(log.GetProperty("action").ToString())
+                                </td>
+                                <td>
+                                    @(log.GetProperty("targetType").ToString())
+                                </td>
+                                <td>
+                                    @(log.GetProperty("description").ToString())
+                                </td>
+                                <td>
+                                    @(log.GetProperty("createdAtUtc").ToString())
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="6" class="text-center">
+                                No audit logs available.
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+
+            </table>
+        </div>
+    </div>
+
+    <a asp-action="Index" class="btn btn-secondary mt-3">
+        Back to Admin Dashboard
+    </a>
+
 </div>

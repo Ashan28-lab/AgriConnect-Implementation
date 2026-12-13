@@ -1,4 +1,3 @@
-
 @{
     ViewData["Title"] = "User Status";
 }
@@ -6,21 +5,142 @@
 <div class="container mt-4">
     <h2>Manage User Status</h2>
 
-    <form>
-        <div class="mb-3">
-            <label class="form-label">User ID</label>
-            <input type="text" class="form-control" placeholder="Enter user ID" />
-        </div>
-        <div class="mb-3">
-            <label class="form-label">Account Status</label>
-            <select class="form-select">
-                <option>Active</option>
-                <option>Inactive</option>
-                <option>Suspended</option>
-            </select>
-        </div>
-        <button type="button" class="btn btn-primary">Update Status</button>
-    </form>
+    <div id="message" class="alert d-none"></div>
 
-    <a asp-action="Index" class="btn btn-secondary mt-3">Back to Admin Dashboard</a>
+    <div class="mb-3">
+        <label class="form-label">Select User Account</label>
+        <select id="userId" class="form-select">
+            <option value="">Loading accounts...</option>
+        </select>
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Account Status</label>
+        <select id="newStatus" class="form-select">
+            <option value="Active">Active</option>
+            <option value="Inactive">Inactive</option>
+            <option value="Suspended">Suspended</option>
+        </select>
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Reason</label>
+        <textarea id="reason" class="form-control"
+                  maxlength="500"
+                  placeholder="Enter reason for status change"></textarea>
+    </div>
+
+    <button type="button" id="updateButton"
+            class="btn btn-primary">
+        Update Status
+    </button>
+
+    <a asp-action="Index" class="btn btn-secondary ms-2">
+        Back to Admin Dashboard
+    </a>
 </div>
+
+@section Scripts {
+<script>
+    const apiUrl = "http://localhost:5249/api/Admin";
+
+    const userSelect = document.getElementById("userId");
+    const message = document.getElementById("message");
+    const updateButton = document.getElementById("updateButton");
+
+    function showMessage(text, success) {
+        message.textContent = text;
+        message.className = success
+            ? "alert alert-success"
+            : "alert alert-danger";
+    }
+
+    async function loadAccounts() {
+        try {
+            const response = await fetch(`${apiUrl}/users`);
+
+            if (!response.ok)
+                throw new Error("Unable to load user accounts.");
+
+            const users = await response.json();
+
+            userSelect.innerHTML =
+                '<option value="">Select an account</option>';
+
+            users.forEach(user => {
+                const option = document.createElement("option");
+
+                // This is the Admin UserAccount ID.
+                option.value = user.id;
+
+                option.textContent =
+                    `${user.fullName} - ${user.email} (${user.status})`;
+
+                userSelect.appendChild(option);
+            });
+
+            if (users.length === 0) {
+                userSelect.innerHTML =
+                    '<option value="">No accounts found</option>';
+            }
+        }
+        catch (error) {
+            userSelect.innerHTML =
+                '<option value="">Unable to load accounts</option>';
+            showMessage(error.message, false);
+        }
+    }
+
+    updateButton.addEventListener("click", async function () {
+        const userId = userSelect.value;
+
+        if (!userId) {
+            showMessage("Please select a user account.", false);
+            return;
+        }
+
+        updateButton.disabled = true;
+
+        try {
+            const response = await fetch(
+                `${apiUrl}/users/${encodeURIComponent(userId)}/status`,
+                {
+                    method: "PUT",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        newStatus:
+                            document.getElementById("newStatus").value,
+                        changedByAdminId:
+                            "00000000-0000-0000-0000-000000000000",
+                        reason:
+                            document.getElementById("reason").value.trim()
+                    })
+                }
+            );
+
+            const result = await response.json();
+
+            if (!response.ok) {
+                throw new Error(
+                    result.message || "Status update failed."
+                );
+            }
+
+            showMessage("User status updated successfully!", true);
+
+            await loadAccounts();
+        }
+        catch (error) {
+            showMessage(error.message, false);
+            console.error("Status Update Error:", error);
+        }
+        finally {
+            updateButton.disabled = false;
+        }
+    });
+
+    loadAccounts();
+</script>
+}
