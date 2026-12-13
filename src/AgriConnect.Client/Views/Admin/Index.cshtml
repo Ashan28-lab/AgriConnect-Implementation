@@ -3,89 +3,26 @@
 }
 
 <div class="container mt-4">
-
     <h2>Administrator Dashboard</h2>
     <p>Monitor AgriConnect platform activities and services.</p>
+
+    <div id="dashboardError" class="alert alert-danger d-none"></div>
 
     <h4 class="mt-4 mb-3">Platform Summary</h4>
 
     <div class="row g-3">
-
-        <div class="col-md-3">
-            <div class="card shadow-sm">
-                <div class="card-body">
-                    <h6>Total Farmers</h6>
-                    <h3 id="totalFarmers">0</h3>
-                </div>
-            </div>
-        </div>
-
-        <div class="col-md-3">
-            <div class="card shadow-sm">
-                <div class="card-body">
-                    <h6>Total Suppliers</h6>
-                    <h3 id="totalSuppliers">0</h3>
-                </div>
-            </div>
-        </div>
-
-        <div class="col-md-3">
-            <div class="card shadow-sm">
-                <div class="card-body">
-                    <h6>Total Officers</h6>
-                    <h3 id="totalOfficers">0</h3>
-                </div>
-            </div>
-        </div>
-
-        <div class="col-md-3">
-            <div class="card shadow-sm">
-                <div class="card-body">
-                    <h6>Total Platform Users</h6>
-                    <h3 id="totalUsers">0</h3>
-                </div>
-            </div>
-        </div>
-
-        <div class="col-md-3">
-            <div class="card shadow-sm">
-                <div class="card-body">
-                    <h6>Supply Requests</h6>
-                    <h3 id="totalSupplyRequests">0</h3>
-                </div>
-            </div>
-        </div>
-
-        <div class="col-md-3">
-            <div class="card shadow-sm">
-                <div class="card-body">
-                    <h6>Quotations</h6>
-                    <h3 id="totalQuotations">0</h3>
-                </div>
-            </div>
-        </div>
-
-        <div class="col-md-3">
-            <div class="card shadow-sm">
-                <div class="card-body">
-                    <h6>Deliveries</h6>
-                    <h3 id="totalDeliveries">0</h3>
-                </div>
-            </div>
-        </div>
-
-        <div class="col-md-3">
-            <div class="card shadow-sm">
-                <div class="card-body">
-                    <h6>Active Services</h6>
-                    <h3 id="activeServices">0</h3>
-                </div>
-            </div>
-        </div>
-
+        <div class="col-md-3"><div class="card p-3"><h6>Total Farmers</h6><h3 id="totalFarmers">0</h3></div></div>
+        <div class="col-md-3"><div class="card p-3"><h6>Total Suppliers</h6><h3 id="totalSuppliers">0</h3></div></div>
+        <div class="col-md-3"><div class="card p-3"><h6>Total Officers</h6><h3 id="totalOfficers">0</h3></div></div>
+        <div class="col-md-3"><div class="card p-3"><h6>Total Platform Users</h6><h3 id="totalUsers">0</h3></div></div>
+        <div class="col-md-3"><div class="card p-3"><h6>Supply Requests</h6><h3 id="totalSupplyRequests">0</h3></div></div>
+        <div class="col-md-3"><div class="card p-3"><h6>Quotations</h6><h3 id="totalQuotations">0</h3></div></div>
+        <div class="col-md-3"><div class="card p-3"><h6>Deliveries</h6><h3 id="totalDeliveries">0</h3></div></div>
+        <div class="col-md-3"><div class="card p-3"><h6>Active Services</h6><h3 id="activeServices">0</h3></div></div>
     </div>
 
-    <h4 class="mt-5 mb-3">Service Health</h4>
+    <h4 class="mt-5">Service Health</h4>
+    <div id="healthError" class="text-danger"></div>
 
     <div class="table-responsive">
         <table class="table table-bordered table-striped">
@@ -98,14 +35,13 @@
                 </tr>
             </thead>
             <tbody id="serviceHealthTable">
-                <tr>
-                    <td colspan="4">Loading service information...</td>
-                </tr>
+                <tr><td colspan="4">Loading...</td></tr>
             </tbody>
         </table>
     </div>
 
-    <h4 class="mt-5 mb-3">Recent Platform Activities</h4>
+    <h4 class="mt-5">Recent Platform Activities</h4>
+    <div id="activityError" class="text-danger"></div>
 
     <div class="table-responsive">
         <table class="table table-bordered table-striped">
@@ -119,191 +55,144 @@
                 </tr>
             </thead>
             <tbody id="activitiesTable">
-                <tr>
-                    <td colspan="5">Loading activities...</td>
-                </tr>
+                <tr><td colspan="5">Loading...</td></tr>
             </tbody>
         </table>
     </div>
 
-    <h4 class="mt-5 mb-3">Administration</h4>
+    <h4 class="mt-5">Administration</h4>
 
     <div class="row g-3">
         <div class="col-md-6">
-            <a asp-action="UserAccounts"
-               class="btn btn-primary w-100 p-3">
-                User Accounts
-            </a>
+            <a asp-action="UserAccounts" class="btn btn-primary w-100 p-3">User Accounts</a>
         </div>
-
         <div class="col-md-6">
-            <a asp-action="UserStatus"
-               class="btn btn-success w-100 p-3">
-                User Status
-            </a>
+            <a asp-action="UserStatus" class="btn btn-success w-100 p-3">User Status</a>
         </div>
-
         <div class="col-md-6">
-            <a asp-action="AuditLogs"
-               class="btn btn-warning w-100 p-3">
-                Audit Logs
-            </a>
+            <a asp-action="AuditLogs" class="btn btn-warning w-100 p-3">Audit Logs</a>
         </div>
-
         <div class="col-md-6">
-            <a asp-action="Reports"
-               class="btn btn-info w-100 p-3">
-                Admin Reports
-            </a>
+            <a asp-action="Reports" class="btn btn-info w-100 p-3">Admin Reports</a>
         </div>
     </div>
 
-    <a asp-controller="Home"
-       asp-action="Index"
-       class="btn btn-secondary mt-4">
-        Back to Home
-    </a>
-
+    <a asp-controller="Home" asp-action="Index" class="btn btn-secondary mt-4">Back to Home</a>
 </div>
 
 @section Scripts {
 <script>
-    async function loadDashboard() {
-        try {
-            const response = await fetch(
-                "http://localhost:5249/api/Admin/dashboard"
-            );
+const api = "http://localhost:5249/api/Admin";
 
-            if (!response.ok) {
-                throw new Error("Dashboard data could not be loaded.");
-            }
+async function getData(endpoint) {
+    const response = await fetch(`${api}/${endpoint}`);
 
-            const data = await response.json();
-
-            document.getElementById("totalFarmers").textContent =
-                data.totalFarmers ?? 0;
-
-            document.getElementById("totalSuppliers").textContent =
-                data.totalSuppliers ?? 0;
-
-            document.getElementById("totalOfficers").textContent =
-                data.totalOfficers ?? 0;
-
-            document.getElementById("totalUsers").textContent =
-                data.totalPlatformUsers ?? 0;
-
-            document.getElementById("totalSupplyRequests").textContent =
-                data.totalSupplyRequests ?? 0;
-
-            document.getElementById("totalQuotations").textContent =
-                data.totalQuotations ?? 0;
-
-            document.getElementById("totalDeliveries").textContent =
-                data.totalDeliveries ?? 0;
-
-            document.getElementById("activeServices").textContent =
-                data.activeServices ?? 0;
-        }
-        catch (error) {
-            console.error("Dashboard error:", error);
-        }
+    if (!response.ok) {
+        throw new Error(`HTTP ${response.status}: ${endpoint}`);
     }
 
-    async function loadServiceHealth() {
-        const table = document.getElementById("serviceHealthTable");
+    return await response.json();
+}
 
-        try {
-            const response = await fetch(
-                "http://localhost:5249/api/Admin/service-health"
-            );
+async function loadDashboard() {
+    try {
+        const data = await getData("dashboard");
 
-            if (!response.ok) {
-                throw new Error("Service health could not be loaded.");
-            }
+        document.getElementById("totalFarmers").textContent = data.totalFarmers ?? 0;
+        document.getElementById("totalSuppliers").textContent = data.totalSuppliers ?? 0;
+        document.getElementById("totalOfficers").textContent = data.totalOfficers ?? 0;
+        document.getElementById("totalUsers").textContent = data.totalPlatformUsers ?? 0;
+        document.getElementById("totalSupplyRequests").textContent = data.totalSupplyRequests ?? 0;
+        document.getElementById("totalQuotations").textContent = data.totalQuotations ?? 0;
+        document.getElementById("totalDeliveries").textContent = data.totalDeliveries ?? 0;
+        document.getElementById("activeServices").textContent = data.activeServices ?? 0;
+    }
+    catch (error) {
+        document.getElementById("dashboardError").textContent =
+            "Dashboard loading failed: " + error.message;
+        document.getElementById("dashboardError").classList.remove("d-none");
+    }
+}
 
-            const services = await response.json();
+async function loadServiceHealth() {
+    const table = document.getElementById("serviceHealthTable");
 
-            table.innerHTML = "";
+    try {
+        const services = await getData("service-health");
+        table.innerHTML = "";
 
-            services.forEach(service => {
-                const row = document.createElement("tr");
+        if (!services.length) {
+            table.innerHTML = '<tr><td colspan="4">No service records found.</td></tr>';
+            return;
+        }
 
-                [
-                    service.serviceName,
-                    service.serviceUrl,
-                    service.status,
-                    service.checkedAtUtc
-                        ? new Date(service.checkedAtUtc).toLocaleString()
-                        : "-"
-                ].forEach(value => {
-                    const cell = document.createElement("td");
-                    cell.textContent = value ?? "-";
-                    row.appendChild(cell);
-                });
+        services.forEach(service => {
+            const row = document.createElement("tr");
 
-                table.appendChild(row);
+            [
+                service.serviceName,
+                service.serviceUrl,
+                service.status,
+                service.checkedAtUtc
+                    ? new Date(service.checkedAtUtc).toLocaleString()
+                    : "-"
+            ].forEach(value => {
+                const cell = document.createElement("td");
+                cell.textContent = value ?? "-";
+                row.appendChild(cell);
             });
-        }
-        catch (error) {
-            table.innerHTML =
-                '<tr><td colspan="4">Unable to load service health.</td></tr>';
-            console.error(error);
-        }
+
+            table.appendChild(row);
+        });
     }
+    catch (error) {
+        table.innerHTML = '<tr><td colspan="4">Unable to load service health.</td></tr>';
+        document.getElementById("healthError").textContent = error.message;
+    }
+}
 
-    async function loadActivities() {
-        const table = document.getElementById("activitiesTable");
+async function loadActivities() {
+    const table = document.getElementById("activitiesTable");
 
-        try {
-            const response = await fetch(
-                "http://localhost:5249/api/Admin/activities"
-            );
+    try {
+        const activities = await getData("activities");
+        table.innerHTML = "";
 
-            if (!response.ok) {
-                throw new Error("Activities could not be loaded.");
-            }
+        if (!activities.length) {
+            table.innerHTML = '<tr><td colspan="5">No recent activities found.</td></tr>';
+            return;
+        }
 
-            const activities = await response.json();
+        activities.forEach(activity => {
+            const row = document.createElement("tr");
 
-            table.innerHTML = "";
-
-            if (activities.length === 0) {
-                table.innerHTML =
-                    '<tr><td colspan="5">No recent activities found.</td></tr>';
-                return;
-            }
-
-            activities.forEach(activity => {
-                const row = document.createElement("tr");
-
-                [
-                    activity.activityType,
-                    activity.description,
-                    activity.sourceService,
-                    activity.status,
-                    activity.createdAtUtc
-                        ? new Date(activity.createdAtUtc).toLocaleString()
-                        : "-"
-                ].forEach(value => {
-                    const cell = document.createElement("td");
-                    cell.textContent = value ?? "-";
-                    row.appendChild(cell);
-                });
-
-                table.appendChild(row);
+            [
+                activity.activityType,
+                activity.description,
+                activity.sourceService,
+                activity.status,
+                activity.createdAtUtc
+                    ? new Date(activity.createdAtUtc).toLocaleString()
+                    : "-"
+            ].forEach(value => {
+                const cell = document.createElement("td");
+                cell.textContent = value ?? "-";
+                row.appendChild(cell);
             });
-        }
-        catch (error) {
-            table.innerHTML =
-                '<tr><td colspan="5">Unable to load activities.</td></tr>';
-            console.error(error);
-        }
-    }
 
-    document.addEventListener("DOMContentLoaded", function () {
-        loadDashboard();
-        loadServiceHealth();
-        loadActivities();
-    });
+            table.appendChild(row);
+        });
+    }
+    catch (error) {
+        table.innerHTML = '<tr><td colspan="5">Unable to load activities.</td></tr>';
+        document.getElementById("activityError").textContent = error.message;
+    }
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+    loadDashboard();
+    loadServiceHealth();
+    loadActivities();
+});
 </script>
 }

@@ -1,6 +1,7 @@
 <Solution>
   <Folder Name="/src/">
     <Project Path="src/AgriConnect.AdminService/AgriConnect.AdminService.csproj" />
+    <Project Path="src/AgriConnect.Client/AgriConnect.Client.csproj" />
     <Project Path="src/AgriConnect.FarmerService/AgriConnect.FarmerService.csproj" />
     <Project Path="src/AgriConnect.OfficerService/AgriConnect.OfficerService.csproj" />
     <Project Path="src/AgriConnect.SupplierService/AgriConnect.SupplierService.csproj" />
