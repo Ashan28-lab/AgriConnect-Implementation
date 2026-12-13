@@ -6,6 +6,7 @@ namespace AgriConnect.SupplierService.Interfaces;
 public interface ISupplierService
 {
     Task<Supplier> CreateSupplierAsync(SupplierCreateDto dto);
+    Task<Supplier?> GetSupplierByEmailAsync(string email);
 
     Task<InventoryItem> AddInventoryItemAsync(
         InventoryItemCreateDto dto);

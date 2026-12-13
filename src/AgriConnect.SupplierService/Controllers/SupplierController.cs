@@ -32,6 +32,21 @@ public class SupplierController : ControllerBase
             return Conflict(new { message = ex.Message });
         }
     }
+    // Get Supplier by Email
+[HttpGet("by-email")]
+public async Task<IActionResult> GetSupplierByEmail(
+    [FromQuery] string email)
+{
+    if (string.IsNullOrWhiteSpace(email))
+        return BadRequest(new { message = "Email is required." });
+
+    var supplier = await _supplierService.GetSupplierByEmailAsync(email);
+
+    if (supplier == null)
+        return NotFound(new { message = "Supplier not found." });
+
+    return Ok(supplier);
+}
 
     // Add Inventory
     [HttpPost("inventory")]

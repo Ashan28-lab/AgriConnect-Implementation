@@ -68,6 +68,7 @@ namespace AgriConnect.Client.Controllers
             return View(new SupplierProfileViewModel());
         }
 
+
         // Supplier Profile - Create
         [HttpPost]
         [ValidateAntiForgeryToken]
@@ -78,8 +79,39 @@ namespace AgriConnect.Client.Controllers
                 return View(model);
 
             try
-            {
-                var response = await CreateClient().PostAsJsonAsync(
+            {      // Check whether the supplier already exists by email
+var emailUrl =
+    $"{SupplierApiUrl}/api/Supplier/by-email?email={Uri.EscapeDataString(model.Email)}";
+
+var emailResponse = await CreateClient().GetAsync(emailUrl);
+
+if (emailResponse.IsSuccessStatusCode)
+{
+    var existingSupplier = await emailResponse.Content
+        .ReadFromJsonAsync<SupplierProfileViewModel>();
+
+    if (existingSupplier != null &&
+        existingSupplier.Id != Guid.Empty)
+    {
+        HttpContext.Session.SetString(
+            SupplierSessionKey,
+            existingSupplier.Id.ToString());
+
+        TempData["Message"] =
+            "Existing supplier profile found. Welcome back!";
+
+        TempData["Success"] = true;
+
+        return RedirectToAction(nameof(Index));
+    }
+}
+else if (emailResponse.StatusCode !=
+         System.Net.HttpStatusCode.NotFound)
+{
+    await SetApiErrorAsync(emailResponse);
+    return View(model);
+}
+                   var response = await CreateClient().PostAsJsonAsync(
                     $"{SupplierApiUrl}/api/Supplier",
                     model);
 

@@ -41,6 +41,18 @@ public class SupplierService : ISupplierService
 
         return supplier;
     }
+    // Get Supplier by Email
+   public async Task<Supplier?> GetSupplierByEmailAsync(string email)
+  {
+    if (string.IsNullOrWhiteSpace(email))
+        return null;
+
+    var normalizedEmail = email.Trim().ToLower();
+
+    return await _context.Suppliers
+        .FirstOrDefaultAsync(s =>
+            s.Email.ToLower() == normalizedEmail);
+  }
 
     // Add Inventory
     public async Task<InventoryItem> AddInventoryItemAsync(
