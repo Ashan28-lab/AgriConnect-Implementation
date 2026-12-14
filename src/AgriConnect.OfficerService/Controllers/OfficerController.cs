@@ -23,6 +23,49 @@ public class OfficerController : ControllerBase
         var result = await _officerService.CreateOfficerAsync(dto);
         return Ok(result);
     }
+    // Get all officers for Admin Service
+[HttpGet]
+public async Task<IActionResult> GetAllOfficers()
+{
+    var officers = await _officerService.GetAllOfficersAsync();
+
+    var result = officers.Select(o => new
+    {
+        PlatformUserId = o.Id,
+        FullName = o.FullName,
+        Email = o.Email,
+        Role = "Agriculture Officer",
+        Status = o.IsActive ? "Active" : "Inactive",
+        SourceService = "Officer",
+        CreatedAtUtc = o.CreatedAtUtc
+    });
+
+    return Ok(result);
+}
+
+// Update Officer account status
+[HttpPut("{id:guid}/status")]
+public async Task<IActionResult> UpdateOfficerStatus(
+    Guid id,
+    [FromBody] bool isActive)
+{
+    var officer =
+        await _officerService.UpdateOfficerStatusAsync(
+            id, isActive);
+
+    if (officer == null)
+    {
+        return NotFound("Officer not found.");
+    }
+
+    return Ok(new
+    {
+        Message = "Officer status updated successfully.",
+        OfficerId = officer.Id,
+        IsActive = officer.IsActive,
+        Status = officer.IsActive ? "Active" : "Inactive"
+    });
+}
 
     [HttpPost("review")]
     public async Task<IActionResult> ReviewSupplyRequest(

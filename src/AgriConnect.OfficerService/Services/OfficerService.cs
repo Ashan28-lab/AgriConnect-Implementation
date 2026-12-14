@@ -40,6 +40,34 @@ public class OfficerService : IOfficerService
 
         return officer;
     }
+    // Get all officers for Admin Service
+    public async Task<IReadOnlyList<Officer>> GetAllOfficersAsync()
+    {
+        return await _context.Officers
+            .AsNoTracking()
+            .OrderBy(o => o.FullName)
+            .ToListAsync();
+    }
+
+    // Update Officer account status
+public async Task<Officer?> UpdateOfficerStatusAsync(
+    Guid officerId,
+    bool isActive)
+{
+    var officer = await _context.Officers
+        .FirstOrDefaultAsync(o => o.Id == officerId);
+
+    if (officer == null)
+    {
+        return null;
+    }
+
+    officer.IsActive = isActive;
+
+    await _context.SaveChangesAsync();
+
+    return officer;
+}
 
     // Existing request-level review.
     public async Task<RequestReview> ReviewSupplyRequestAsync(

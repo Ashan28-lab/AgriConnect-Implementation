@@ -30,5 +30,8 @@ public interface IOfficerService
     Task<SupplierQuotationDto> ReviewSupplierQuotationAsync(
         Guid quotationId,
         QuotationReviewCreateDto dto);
-
+    Task<IReadOnlyList<Officer>> GetAllOfficersAsync();
+    Task<Officer?> UpdateOfficerStatusAsync(
+    Guid officerId,
+    bool isActive);
 }
