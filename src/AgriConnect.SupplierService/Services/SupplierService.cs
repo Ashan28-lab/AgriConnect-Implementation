@@ -54,6 +54,33 @@ public class SupplierService : ISupplierService
             s.Email.ToLower() == normalizedEmail);
   }
 
+  // Update Supplier account status
+public async Task<Supplier?> UpdateSupplierStatusAsync(
+    Guid supplierId,
+    bool isActive)
+{
+    var supplier = await _context.Suppliers
+        .FirstOrDefaultAsync(s => s.Id == supplierId);
+
+    if (supplier == null)
+        return null;
+
+    supplier.IsActive = isActive;
+
+    await _context.SaveChangesAsync();
+
+    return supplier;
+}
+
+  // Get all suppliers for Admin Service
+public async Task<IReadOnlyList<Supplier>> GetAllSuppliersAsync()
+{
+    return await _context.Suppliers
+        .AsNoTracking()
+        .OrderBy(s => s.BusinessName)
+        .ToListAsync();
+}
+
     // Add Inventory
     public async Task<InventoryItem> AddInventoryItemAsync(
         InventoryItemCreateDto dto)

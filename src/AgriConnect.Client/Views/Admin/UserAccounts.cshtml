@@ -48,17 +48,18 @@
     <div class="table-responsive">
         <table class="table table-bordered">
             <thead>
-                <tr>
-                    <th>Name</th>
-                    <th>Email</th>
-                    <th>Role</th>
-                    <th>Status</th>
-                </tr>
-            </thead>
+    <tr>
+        <th>Name</th>
+        <th>Email</th>
+        <th>Role</th>
+        <th>Status</th>
+        <th>Source Service</th>
+    </tr>
+    </thead>
             <tbody id="usersTable">
                 <tr>
-                    <td colspan="4">Loading...</td>
-                </tr>
+                 <td colspan="5">Loading platform users...</td>
+               </tr>
             </tbody>
         </table>
     </div>
@@ -84,46 +85,51 @@
     }
 
     async function loadUsers() {
-        const table = document.getElementById("usersTable");
+    const table = document.getElementById("usersTable");
 
-        try {
-            const response = await fetch(`${apiUrl}/users`);
+    try {
+        const response = await fetch(
+            `${apiUrl}/platform-users`
+        );
 
-            if (!response.ok)
-                throw new Error("Unable to load user accounts.");
-
-            const users = await response.json();
-            table.innerHTML = "";
-
-            if (users.length === 0) {
-                table.innerHTML =
-                    '<tr><td colspan="4">No accounts found.</td></tr>';
-                return;
-            }
-
-            users.forEach(user => {
-                const row = document.createElement("tr");
-
-                [
-                    user.fullName,
-                    user.email,
-                    user.role,
-                    user.status
-                ].forEach(value => {
-                    const cell = document.createElement("td");
-                    cell.textContent = value ?? "-";
-                    row.appendChild(cell);
-                });
-
-                table.appendChild(row);
-            });
+        if (!response.ok) {
+            throw new Error("Unable to load platform users.");
         }
-        catch (error) {
+
+        const users = await response.json();
+        table.innerHTML = "";
+
+        if (users.length === 0) {
             table.innerHTML =
-                '<tr><td colspan="4">Unable to load accounts.</td></tr>';
-            console.error(error);
+                '<tr><td colspan="5">No platform users found.</td></tr>';
+            return;
         }
+
+        users.forEach(user => {
+            const row = document.createElement("tr");
+
+            [
+                user.fullName,
+                user.email,
+                user.role,
+                user.status,
+                user.sourceService
+            ].forEach(value => {
+                const cell = document.createElement("td");
+                cell.textContent = value ?? "-";
+                row.appendChild(cell);
+            });
+
+            table.appendChild(row);
+        });
     }
+    catch (error) {
+        table.innerHTML =
+            '<tr><td colspan="5">Unable to load platform users.</td></tr>';
+
+        console.error("Platform Users Error:", error);
+    }
+}
 
     form.addEventListener("submit", async function (event) {
         event.preventDefault();

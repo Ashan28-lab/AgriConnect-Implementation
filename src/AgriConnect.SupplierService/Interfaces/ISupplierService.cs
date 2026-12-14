@@ -8,6 +8,11 @@ public interface ISupplierService
     Task<Supplier> CreateSupplierAsync(SupplierCreateDto dto);
     Task<Supplier?> GetSupplierByEmailAsync(string email);
 
+    Task<Supplier?> UpdateSupplierStatusAsync(
+    Guid supplierId,
+    bool isActive);
+    Task<IReadOnlyList<Supplier>> GetAllSuppliersAsync();
+
     Task<InventoryItem> AddInventoryItemAsync(
         InventoryItemCreateDto dto);
 

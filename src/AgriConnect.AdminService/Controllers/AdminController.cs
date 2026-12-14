@@ -83,42 +83,52 @@ public class AdminController : ControllerBase
     }
 
     // ==================================================
-    // 3. UPDATE USER STATUS
-    // PUT: api/Admin/users/{userId}/status
-    // ==================================================
+// 3. UPDATE USER STATUS
+// PUT: api/Admin/users/{userId}/status
+// ==================================================
 
-    [HttpPut("users/{userId:guid}/status")]
-    public async Task<IActionResult> UpdateUserStatus(
-        Guid userId,
-        [FromBody] UserStatusUpdateDto dto)
+[HttpPut("users/{userId:guid}/status")]
+public async Task<IActionResult> UpdateUserStatus(
+    Guid userId,
+    [FromBody] UserStatusUpdateDto dto)
+{
+    try
     {
-        try
-        {
-            var result =
-                await _adminService.UpdateUserStatusAsync(
-                    userId, dto);
+        var result =
+            await _adminService.UpdateUserStatusAsync(
+                userId, dto);
 
-            return Ok(result);
-        }
-        catch (KeyNotFoundException ex)
-        {
-            return NotFound(new { message = ex.Message });
-        }
-        catch (ArgumentException ex)
-        {
-            return BadRequest(new { message = ex.Message });
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(
-                ex, "Error updating user status.");
-
-            return StatusCode(500, new
-            {
-                message = "Unable to update user status."
-            });
-        }
+        return Ok(result);
     }
+    catch (KeyNotFoundException ex)
+    {
+        return NotFound(new { message = ex.Message });
+    }
+    catch (ArgumentException ex)
+    {
+        return BadRequest(new { message = ex.Message });
+    }
+    catch (InvalidOperationException ex)
+    {
+        _logger.LogWarning(
+            ex, "User status update failed.");
+
+        return StatusCode(502, new
+        {
+            message = ex.Message
+        });
+    }
+    catch (Exception ex)
+    {
+        _logger.LogError(
+            ex, "Error updating user status.");
+
+        return StatusCode(500, new
+        {
+            message = "Unable to update user status."
+        });
+    }
+}
 
     // ==================================================
     // 4. GET ALL PLATFORM USERS

@@ -45,6 +45,7 @@
     const apiUrl = "http://localhost:5249/api/Admin";
 
     const userSelect = document.getElementById("userId");
+    const statusSelect = document.getElementById("newStatus");
     const message = document.getElementById("message");
     const updateButton = document.getElementById("updateButton");
 
@@ -57,10 +58,13 @@
 
     async function loadAccounts() {
         try {
-            const response = await fetch(`${apiUrl}/users`);
+            const response = await fetch(
+                `${apiUrl}/platform-users`
+            );
 
-            if (!response.ok)
-                throw new Error("Unable to load user accounts.");
+            if (!response.ok) {
+                throw new Error("Unable to load platform users.");
+            }
 
             const users = await response.json();
 
@@ -70,11 +74,12 @@
             users.forEach(user => {
                 const option = document.createElement("option");
 
-                // This is the Admin UserAccount ID.
-                option.value = user.id;
+                option.value = user.platformUserId;
+                option.dataset.sourceService = user.sourceService;
 
                 option.textContent =
-                    `${user.fullName} - ${user.email} (${user.status})`;
+                    `${user.fullName} - ${user.role} ` +
+                    `(${user.sourceService} - ${user.status})`;
 
                 userSelect.appendChild(option);
             });
@@ -87,9 +92,28 @@
         catch (error) {
             userSelect.innerHTML =
                 '<option value="">Unable to load accounts</option>';
+
             showMessage(error.message, false);
         }
     }
+
+    userSelect.addEventListener("change", function () {
+        const selectedOption =
+            userSelect.options[userSelect.selectedIndex];
+
+        const source = selectedOption?.dataset.sourceService;
+
+        const suspendedOption =
+            statusSelect.querySelector('option[value="Suspended"]');
+
+        // Remote services currently support Active/Inactive only.
+        suspendedOption.disabled = source !== "Admin";
+
+        if (source !== "Admin" &&
+            statusSelect.value === "Suspended") {
+            statusSelect.value = "Active";
+        }
+    });
 
     updateButton.addEventListener("click", async function () {
         const userId = userSelect.value;
@@ -98,6 +122,12 @@
             showMessage("Please select a user account.", false);
             return;
         }
+
+        const selectedOption =
+            userSelect.options[userSelect.selectedIndex];
+
+        const sourceService =
+            selectedOption.dataset.sourceService;
 
         updateButton.disabled = true;
 
@@ -110,12 +140,13 @@
                         "Content-Type": "application/json"
                     },
                     body: JSON.stringify({
-                        newStatus:
-                            document.getElementById("newStatus").value,
+                        newStatus: statusSelect.value,
+                        sourceService: sourceService,
                         changedByAdminId:
                             "00000000-0000-0000-0000-000000000000",
                         reason:
-                            document.getElementById("reason").value.trim()
+                            document.getElementById("reason")
+                                .value.trim()
                     })
                 }
             );
@@ -128,7 +159,10 @@
                 );
             }
 
-            showMessage("User status updated successfully!", true);
+            showMessage(
+                "User status updated successfully!",
+                true
+            );
 
             await loadAccounts();
         }
