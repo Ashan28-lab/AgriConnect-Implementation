@@ -119,6 +119,9 @@ namespace AgriConnect.OfficerService.Data.Migrations
                     b.Property<Guid>("OfficerId")
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<Guid?>("QuotationId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<string>("ReviewNotes")
                         .IsRequired()
                         .HasMaxLength(1000)
