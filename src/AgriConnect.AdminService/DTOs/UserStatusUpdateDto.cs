@@ -1,3 +1,4 @@
+using System;
 using System.ComponentModel.DataAnnotations;
 
 namespace AgriConnect.AdminService.DTOs;
@@ -12,4 +13,8 @@ public class UserStatusUpdateDto
 
     [StringLength(500)]
     public string Reason { get; set; } = string.Empty;
+
+    [Required]
+    [StringLength(30)]
+    public string SourceService { get; set; } = string.Empty;
 }

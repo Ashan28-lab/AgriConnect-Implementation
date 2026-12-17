@@ -18,9 +18,9 @@ public interface IAdminService
 
     Task<IReadOnlyList<UserAccount>> GetUserAccountsAsync();
 
-    Task<UserAccount> UpdateUserStatusAsync(
-        Guid userId,
-        UserStatusUpdateDto dto);
+    Task<UserStatusUpdateResponseDto> UpdateUserStatusAsync(
+    Guid userId,
+    UserStatusUpdateDto dto);
 
 
     // --------------------------------------------------
@@ -70,4 +70,6 @@ public interface IAdminService
     // --------------------------------------------------
 
     Task<AdminReportDto> GetAdminReportAsync();
+
+    
 }

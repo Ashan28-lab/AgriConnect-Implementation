@@ -48,6 +48,49 @@ public async Task<IActionResult> GetSupplierByEmail(
     return Ok(supplier);
 }
 
+// Get all suppliers for Admin Service
+[HttpGet]
+public async Task<IActionResult> GetAllSuppliers()
+{
+    var suppliers = await _supplierService.GetAllSuppliersAsync();
+
+    var result = suppliers.Select(s => new
+    {
+        PlatformUserId = s.Id,
+        FullName = s.ContactPerson,
+        Email = s.Email,
+        Role = "Supplier",
+        Status = "Active",
+        SourceService = "Supplier",
+        CreatedAtUtc = s.CreatedAtUtc
+    });
+
+    return Ok(result);
+}
+// Update Supplier account status
+[HttpPut("{id:guid}/status")]
+public async Task<IActionResult> UpdateSupplierStatus(
+    Guid id,
+    [FromBody] bool isActive)
+{
+    var supplier =
+        await _supplierService.UpdateSupplierStatusAsync(
+            id, isActive);
+
+    if (supplier == null)
+    {
+        return NotFound("Supplier not found.");
+    }
+
+    return Ok(new
+    {
+        Message = "Supplier status updated successfully.",
+        SupplierId = supplier.Id,
+        IsActive = supplier.IsActive,
+        Status = supplier.IsActive ? "Active" : "Inactive",
+    });
+}
+
     // Add Inventory
     [HttpPost("inventory")]
     public async Task<IActionResult> AddInventoryItem(

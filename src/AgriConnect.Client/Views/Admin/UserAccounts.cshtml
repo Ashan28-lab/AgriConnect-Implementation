@@ -8,6 +8,8 @@
     <div id="message" class="alert d-none"></div>
 
     <form id="createAccountForm">
+        @Html.AntiForgeryToken()
+
         <div class="mb-3">
             <label class="form-label">Platform User ID</label>
             <input type="text" id="platformUserId"
@@ -45,6 +47,7 @@
     <hr />
 
     <h4>Existing User Accounts</h4>
+
     <div class="table-responsive">
         <table class="table table-bordered">
             <thead>
@@ -53,11 +56,12 @@
                     <th>Email</th>
                     <th>Role</th>
                     <th>Status</th>
+                    <th>Source Service</th>
                 </tr>
             </thead>
             <tbody id="usersTable">
                 <tr>
-                    <td colspan="4">Loading...</td>
+                    <td colspan="5">Loading platform users...</td>
                 </tr>
             </tbody>
         </table>
@@ -70,7 +74,16 @@
 
 @section Scripts {
 <script>
-    const apiUrl = "http://localhost:5249/api/Admin";
+    const platformUsersUrl =
+        '@Url.Action("PlatformUsers", "Admin")';
+
+    const createUserUrl =
+        '@Url.Action("CreateUser", "Admin")';
+
+    const antiforgeryToken =
+        document.querySelector(
+            'input[name="__RequestVerificationToken"]'
+        ).value;
 
     const form = document.getElementById("createAccountForm");
     const message = document.getElementById("message");
@@ -87,17 +100,18 @@
         const table = document.getElementById("usersTable");
 
         try {
-            const response = await fetch(`${apiUrl}/users`);
+            const response = await fetch(platformUsersUrl);
 
-            if (!response.ok)
-                throw new Error("Unable to load user accounts.");
+            if (!response.ok) {
+                throw new Error("Unable to load platform users.");
+            }
 
             const users = await response.json();
             table.innerHTML = "";
 
-            if (users.length === 0) {
+            if (!users || users.length === 0) {
                 table.innerHTML =
-                    '<tr><td colspan="4">No accounts found.</td></tr>';
+                    '<tr><td colspan="5">No platform users found.</td></tr>';
                 return;
             }
 
@@ -108,7 +122,8 @@
                     user.fullName,
                     user.email,
                     user.role,
-                    user.status
+                    user.status,
+                    user.sourceService
                 ].forEach(value => {
                     const cell = document.createElement("td");
                     cell.textContent = value ?? "-";
@@ -120,8 +135,9 @@
         }
         catch (error) {
             table.innerHTML =
-                '<tr><td colspan="4">Unable to load accounts.</td></tr>';
-            console.error(error);
+                '<tr><td colspan="5">Unable to load platform users.</td></tr>';
+
+            console.error("Platform Users Error:", error);
         }
     }
 
@@ -132,25 +148,32 @@
         button.textContent = "Creating...";
 
         const account = {
-            platformUserId: document.getElementById("platformUserId").value.trim(),
-            fullName: document.getElementById("fullName").value.trim(),
-            email: document.getElementById("email").value.trim(),
-            role: document.getElementById("role").value
+            platformUserId:
+                document.getElementById("platformUserId").value.trim(),
+            fullName:
+                document.getElementById("fullName").value.trim(),
+            email:
+                document.getElementById("email").value.trim(),
+            role:
+                document.getElementById("role").value
         };
 
         try {
-            const response = await fetch(`${apiUrl}/users`, {
+            const response = await fetch(createUserUrl, {
                 method: "POST",
                 headers: {
-                    "Content-Type": "application/json"
+                    "Content-Type": "application/json",
+                    "RequestVerificationToken": antiforgeryToken
                 },
                 body: JSON.stringify(account)
             });
 
-            const result = await response.json();
+            const result = await response.json().catch(() => ({}));
 
             if (!response.ok) {
-                throw new Error(result.message || "Account creation failed.");
+                throw new Error(
+                    result.message || "Account creation failed."
+                );
             }
 
             showMessage("Account created successfully!", true);

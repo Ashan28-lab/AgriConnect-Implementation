@@ -3,6 +3,7 @@
 }
 
 <div class="container mt-4">
+    @Html.AntiForgeryToken()
     <h2>Manage User Status</h2>
 
     <div id="message" class="alert d-none"></div>
@@ -42,9 +43,10 @@
 
 @section Scripts {
 <script>
-    const apiUrl = "http://localhost:5249/api/Admin";
+    const apiUrl = "/Admin";
 
     const userSelect = document.getElementById("userId");
+    const statusSelect = document.getElementById("newStatus");
     const message = document.getElementById("message");
     const updateButton = document.getElementById("updateButton");
 
@@ -57,10 +59,13 @@
 
     async function loadAccounts() {
         try {
-            const response = await fetch(`${apiUrl}/users`);
+            const response = await fetch(
+            `${apiUrl}/PlatformUsers`
+             );
 
-            if (!response.ok)
-                throw new Error("Unable to load user accounts.");
+            if (!response.ok) {
+                throw new Error("Unable to load platform users.");
+            }
 
             const users = await response.json();
 
@@ -70,11 +75,12 @@
             users.forEach(user => {
                 const option = document.createElement("option");
 
-                // This is the Admin UserAccount ID.
-                option.value = user.id;
+                option.value = user.platformUserId;
+                option.dataset.sourceService = user.sourceService;
 
                 option.textContent =
-                    `${user.fullName} - ${user.email} (${user.status})`;
+                    `${user.fullName} - ${user.role} ` +
+                    `(${user.sourceService} - ${user.status})`;
 
                 userSelect.appendChild(option);
             });
@@ -87,9 +93,28 @@
         catch (error) {
             userSelect.innerHTML =
                 '<option value="">Unable to load accounts</option>';
+
             showMessage(error.message, false);
         }
     }
+
+    userSelect.addEventListener("change", function () {
+        const selectedOption =
+            userSelect.options[userSelect.selectedIndex];
+
+        const source = selectedOption?.dataset.sourceService;
+
+        const suspendedOption =
+            statusSelect.querySelector('option[value="Suspended"]');
+
+        // Remote services currently support Active/Inactive only.
+        suspendedOption.disabled = source !== "Admin";
+
+        if (source !== "Admin" &&
+            statusSelect.value === "Suspended") {
+            statusSelect.value = "Active";
+        }
+    });
 
     updateButton.addEventListener("click", async function () {
         const userId = userSelect.value;
@@ -99,23 +124,34 @@
             return;
         }
 
+        const selectedOption =
+            userSelect.options[userSelect.selectedIndex];
+
+        const sourceService =
+            selectedOption.dataset.sourceService;
+
         updateButton.disabled = true;
 
         try {
             const response = await fetch(
-                `${apiUrl}/users/${encodeURIComponent(userId)}/status`,
-                {
-                    method: "PUT",
-                    headers: {
-                        "Content-Type": "application/json"
-                    },
+    `${apiUrl}/UpdateUserStatus?userId=${encodeURIComponent(userId)}`,
+    {
+        method: "PUT",
+        headers: {
+            "Content-Type": "application/json",
+            "RequestVerificationToken":
+                document.querySelector(
+                    'input[name="__RequestVerificationToken"]'
+                )?.value
+        },
                     body: JSON.stringify({
-                        newStatus:
-                            document.getElementById("newStatus").value,
+                        newStatus: statusSelect.value,
+                        sourceService: sourceService,
                         changedByAdminId:
                             "00000000-0000-0000-0000-000000000000",
                         reason:
-                            document.getElementById("reason").value.trim()
+                            document.getElementById("reason")
+                                .value.trim()
                     })
                 }
             );
@@ -128,7 +164,10 @@
                 );
             }
 
-            showMessage("User status updated successfully!", true);
+            showMessage(
+                "User status updated successfully!",
+                true
+            );
 
             await loadAccounts();
         }

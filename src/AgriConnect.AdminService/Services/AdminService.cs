@@ -1,3 +1,4 @@
+using System.Net.Http.Json;
 using System.Net.Http;
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
@@ -73,17 +74,10 @@ public class AdminService : IAdminService
     }
 
     // 3. UPDATE USER STATUS
-    public async Task<UserAccount> UpdateUserStatusAsync(
+    public async Task<UserStatusUpdateResponseDto> UpdateUserStatusAsync(
         Guid userId,
         UserStatusUpdateDto dto)
     {
-        var user = await _context.UserAccounts
-            .FirstOrDefaultAsync(u => u.Id == userId);
-
-        if (user == null)
-            throw new KeyNotFoundException(
-                "User account not found.");
-
         var allowedStatuses = new[]
         {
             "Active",
@@ -91,56 +85,199 @@ public class AdminService : IAdminService
             "Suspended"
         };
 
-        var newStatus = dto.NewStatus.Trim();
+        var requestedStatus = dto.NewStatus?.Trim();
 
-        var validStatus = allowedStatuses.FirstOrDefault(
-            s => s.Equals(
-                newStatus,
+        var newStatus = allowedStatuses.FirstOrDefault(
+            status => status.Equals(
+                requestedStatus,
                 StringComparison.OrdinalIgnoreCase));
 
-        if (validStatus == null)
+        if (newStatus == null)
+        {
             throw new ArgumentException(
                 "Status must be Active, Inactive or Suspended.");
+        }
 
-        var previousStatus = user.Status;
+        var source = dto.SourceService?.Trim();
 
-        user.Status = validStatus;
-        user.UpdatedAtUtc = DateTime.UtcNow;
-
-        _context.UserStatusRecords.Add(new UserStatusRecord
+        if (string.IsNullOrWhiteSpace(source))
         {
-            PlatformUserId = user.PlatformUserId,
-            PreviousStatus = previousStatus,
-            NewStatus = validStatus,
-            ChangedByAdminId = dto.ChangedByAdminId,
-            Reason = dto.Reason,
-            ChangedAtUtc = DateTime.UtcNow
-        });
+            throw new ArgumentException(
+                "SourceService is required.");
+        }
 
-        _context.AuditLogs.Add(new AuditLog
+        // Update Farmer status
+        if (source.Equals("Farmer", StringComparison.OrdinalIgnoreCase))
         {
-            AdminUserId = dto.ChangedByAdminId,
-            Action = "User Status Updated",
-            TargetType = "UserAccount",
-            TargetId = user.Id,
-            Description = dto.Reason,
-            CreatedAtUtc = DateTime.UtcNow
-        });
+            if (newStatus == "Suspended")
+            {
+                throw new ArgumentException(
+                    "Farmer service supports only Active or Inactive status.");
+            }
 
-        await _context.SaveChangesAsync();
+            var client = _httpClientFactory.CreateClient("FarmerService");
 
-        return user;
+            var response = await client.PutAsJsonAsync(
+                $"api/Farmer/{userId}/status",
+                newStatus == "Active");
+
+            if (!response.IsSuccessStatusCode)
+            {
+                throw new InvalidOperationException(
+                    $"Farmer status update failed. HTTP Status: {(int)response.StatusCode}");
+            }
+
+            return new UserStatusUpdateResponseDto
+            {
+                PlatformUserId = userId,
+                SourceService = "Farmer",
+                NewStatus = newStatus,
+                UpdatedAtUtc = DateTime.UtcNow
+            };
+        }
+
+        // Update Supplier status
+        if (source.Equals("Supplier", StringComparison.OrdinalIgnoreCase))
+        {
+            if (newStatus == "Suspended")
+            {
+                throw new ArgumentException(
+                    "Supplier service supports only Active or Inactive status.");
+            }
+
+            var client = _httpClientFactory.CreateClient("SupplierService");
+
+            var response = await client.PutAsJsonAsync(
+                $"api/Supplier/{userId}/status",
+                newStatus == "Active");
+
+            if (!response.IsSuccessStatusCode)
+            {
+                throw new InvalidOperationException(
+                    $"Supplier status update failed. HTTP Status: {(int)response.StatusCode}");
+            }
+
+            return new UserStatusUpdateResponseDto
+            {
+                PlatformUserId = userId,
+                SourceService = "Supplier",
+                NewStatus = newStatus,
+                UpdatedAtUtc = DateTime.UtcNow
+            };
+        }
+
+        // Update Agriculture Officer status
+        if (source.Equals("Officer", StringComparison.OrdinalIgnoreCase) ||
+            source.Equals("Agriculture Officer", StringComparison.OrdinalIgnoreCase))
+        {
+            if (newStatus == "Suspended")
+            {
+                throw new ArgumentException(
+                    "Officer service supports only Active or Inactive status.");
+            }
+
+            var client = _httpClientFactory.CreateClient("OfficerService");
+
+            var response = await client.PutAsJsonAsync(
+                $"api/Officer/{userId}/status",
+                newStatus == "Active");
+
+            if (!response.IsSuccessStatusCode)
+            {
+                throw new InvalidOperationException(
+                    $"Officer status update failed. HTTP Status: {(int)response.StatusCode}");
+            }
+
+            return new UserStatusUpdateResponseDto
+            {
+                PlatformUserId = userId,
+                SourceService = "Officer",
+                NewStatus = newStatus,
+                UpdatedAtUtc = DateTime.UtcNow
+            };
+        }
+
+        // Update Admin user's local status
+        if (source.Equals("Admin", StringComparison.OrdinalIgnoreCase))
+        {
+            var user = await _context.UserAccounts
+           .FirstOrDefaultAsync(u =>
+            u.PlatformUserId == userId ||
+            u.Id == userId);
+
+            if (user == null)
+            {
+                throw new KeyNotFoundException(
+                    "Admin user account not found.");
+            }
+
+            var previousStatus = user.Status;
+
+            user.Status = newStatus;
+            user.UpdatedAtUtc = DateTime.UtcNow;
+
+            _context.UserStatusRecords.Add(new UserStatusRecord
+            {
+                PlatformUserId = user.PlatformUserId,
+                PreviousStatus = previousStatus,
+                NewStatus = newStatus,
+                ChangedByAdminId = dto.ChangedByAdminId,
+                Reason = dto.Reason,
+                ChangedAtUtc = DateTime.UtcNow
+            });
+
+            _context.AuditLogs.Add(new AuditLog
+            {
+                AdminUserId = dto.ChangedByAdminId,
+                Action = "User Status Updated",
+                TargetType = "UserAccount",
+                TargetId = user.Id,
+                Description = dto.Reason,
+                CreatedAtUtc = DateTime.UtcNow
+            });
+
+            await _context.SaveChangesAsync();
+
+            return new UserStatusUpdateResponseDto
+            {
+                PlatformUserId = user.PlatformUserId,
+                FullName = user.FullName,
+                SourceService = "Admin",
+                PreviousStatus = previousStatus,
+                NewStatus = newStatus,
+                UpdatedAtUtc = user.UpdatedAtUtc ?? DateTime.UtcNow
+            };
+        }
+
+        throw new ArgumentException(
+            "Invalid SourceService. Use Farmer, Supplier, Officer or Admin.");
     }
 
-    // 4. GET PLATFORM USERS
-    public async Task<IReadOnlyList<PlatformUserDto>>
-        GetPlatformUsersAsync()
-    {
-        var users = await _context.UserAccounts
-            .AsNoTracking()
-            .ToListAsync();
+// 4. GET PLATFORM USERS FROM ALL SERVICES
+public async Task<IReadOnlyList<PlatformUserDto>>
+    GetPlatformUsersAsync()
+{
+    // Fetch each service independently.
+    // If one service is unavailable, continue with the others.
+    var farmers = await GetPlatformUsersFromServiceAsync(
+        "FarmerService",
+        "api/Farmer");
 
-        return users.Select(user => new PlatformUserDto
+    var suppliers = await GetPlatformUsersFromServiceAsync(
+        "SupplierService",
+        "api/Supplier");
+
+    var officers = await GetPlatformUsersFromServiceAsync(
+        "OfficerService",
+        "api/Officer");
+
+    // Get Admin's own registered accounts
+    var adminUsers = await _context.UserAccounts
+        .AsNoTracking()
+        .ToListAsync();
+
+    var adminAccounts = adminUsers.Select(user =>
+        new PlatformUserDto
         {
             PlatformUserId = user.PlatformUserId,
             FullName = user.FullName,
@@ -149,10 +286,55 @@ public class AdminService : IAdminService
             Status = user.Status,
             SourceService = "Admin",
             CreatedAtUtc = user.CreatedAtUtc
-        }).ToList();
-    }
+        });
 
-    // 5. SERVICE HEALTH MONITORING
+    // Combine users from all four services
+    var allUsers = farmers
+        .Concat(suppliers)
+        .Concat(officers)
+        .Concat(adminAccounts)
+        .GroupBy(user => new
+        {
+            user.SourceService,
+            user.PlatformUserId
+        })
+        .Select(group => group.First())
+        .OrderBy(user => user.FullName)
+        .ToList();
+
+    return allUsers;
+}
+
+// Safely retrieve users from an individual service
+private async Task<List<PlatformUserDto>>
+    GetPlatformUsersFromServiceAsync(
+        string clientName,
+        string endpoint)
+{
+    var client = _httpClientFactory.CreateClient(clientName);
+
+    try
+    {
+        var users =
+            await client.GetFromJsonAsync<List<PlatformUserDto>>(
+                endpoint);
+
+        return users ?? new List<PlatformUserDto>();
+    }
+    catch (HttpRequestException)
+    {
+        return new List<PlatformUserDto>();
+    }
+    catch (TaskCanceledException)
+    {
+        return new List<PlatformUserDto>();
+    }
+    catch (JsonException)
+    {
+        return new List<PlatformUserDto>();
+    }
+}
+       // 5. SERVICE HEALTH MONITORING
     public async Task<IReadOnlyList<ServiceHealthDto>>
         GetServiceHealthAsync()
     {
@@ -346,63 +528,66 @@ public class AdminService : IAdminService
             .ToList();
     }
 
-    // 8. ADMIN DASHBOARD SUMMARY
-    public async Task<DashboardSummaryDto>
-        GetDashboardSummaryAsync()
+   // 8. ADMIN DASHBOARD SUMMARY
+public async Task<DashboardSummaryDto>
+    GetDashboardSummaryAsync()
+{
+    // Get synchronized users from all services
+    var users = await GetPlatformUsersAsync();
+
+    var activities = await GetRecentActivitiesAsync();
+    var services = await GetServiceHealthAsync();
+
+    var farmerCount = users.Count(u =>
+        u.Role.Equals(
+            "Farmer",
+            StringComparison.OrdinalIgnoreCase));
+
+    var supplierCount = users.Count(u =>
+        u.Role.Equals(
+            "Supplier",
+            StringComparison.OrdinalIgnoreCase));
+
+    var officerCount = users.Count(u =>
+        u.Role.Equals(
+            "Officer",
+            StringComparison.OrdinalIgnoreCase)
+        ||
+        u.Role.Equals(
+            "Agriculture Officer",
+            StringComparison.OrdinalIgnoreCase));
+
+    var onlineCount = services.Count(s =>
+        s.Status == "Online");
+
+    return new DashboardSummaryDto
     {
-        var accounts = await _context.UserAccounts
-            .AsNoTracking()
-            .ToListAsync();
+        TotalFarmers = farmerCount,
+        TotalSuppliers = supplierCount,
+        TotalOfficers = officerCount,
 
-        var activities = await GetRecentActivitiesAsync();
-        var services = await GetServiceHealthAsync();
+        TotalPlatformUsers = users.Count,
 
-        var farmerCount = accounts.Count(u =>
-            u.Role.Equals(
-                "Farmer",
-                StringComparison.OrdinalIgnoreCase));
+        TotalSupplyRequests = activities.Count(a =>
+            a.ActivityType == "Supply Request"),
 
-        var supplierCount = accounts.Count(u =>
-            u.Role.Equals(
-                "Supplier",
-                StringComparison.OrdinalIgnoreCase));
+        TotalQuotations = activities.Count(a =>
+            a.ActivityType == "Quotation"),
 
-        var officerCount = accounts.Count(u =>
-            u.Role.Equals(
-                "Officer",
-                StringComparison.OrdinalIgnoreCase));
+        TotalOrders = 0,
 
-        var onlineCount = services.Count(s =>
-            s.Status == "Online");
+        TotalDeliveries = activities.Count(a =>
+            a.ActivityType == "Delivery"),
 
-        return new DashboardSummaryDto
-        {
-            TotalFarmers = farmerCount,
-            TotalSuppliers = supplierCount,
-            TotalOfficers = officerCount,
+        TotalApprovals = 0,
+        TotalRejections = 0,
 
-            TotalPlatformUsers = accounts.Count,
+        ActiveServices = onlineCount,
+        UnavailableServices = services.Count - onlineCount,
 
-            TotalSupplyRequests = activities.Count(a =>
-                a.ActivityType == "Supply Request"),
-
-            TotalQuotations = activities.Count(a =>
-                a.ActivityType == "Quotation"),
-
-            TotalOrders = 0,
-
-            TotalDeliveries = activities.Count(a =>
-                a.ActivityType == "Delivery"),
-
-            TotalApprovals = 0,
-            TotalRejections = 0,
-
-            ActiveServices = onlineCount,
-            UnavailableServices = services.Count - onlineCount,
-
-            GeneratedAtUtc = DateTime.UtcNow
-        };
-    }
+        GeneratedAtUtc = DateTime.UtcNow
+    };
+}
 
     // 9. GET AUDIT LOGS
     public async Task<IReadOnlyList<AuditLog>>
