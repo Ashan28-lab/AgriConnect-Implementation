@@ -1,3 +1,5 @@
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Mvc;
 
 using AgriConnect.AdminService.DTOs;
@@ -7,6 +9,9 @@ namespace AgriConnect.AdminService.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
+[Authorize(
+    AuthenticationSchemes = JwtBearerDefaults.AuthenticationScheme,
+    Roles = "Admin")]
 public class AdminController : ControllerBase
 {
     private readonly IAdminService _adminService;

@@ -253,36 +253,23 @@ public class AdminService : IAdminService
             "Invalid SourceService. Use Farmer, Supplier, Officer or Admin.");
     }
 
-    // 4. GET PLATFORM USERS FROM ALL SERVICES
+// 4. GET PLATFORM USERS FROM ALL SERVICES
 public async Task<IReadOnlyList<PlatformUserDto>>
     GetPlatformUsersAsync()
 {
-    // Get users from Farmer Service
-    var farmerClient =
-        _httpClientFactory.CreateClient("FarmerService");
+    // Fetch each service independently.
+    // If one service is unavailable, continue with the others.
+    var farmers = await GetPlatformUsersFromServiceAsync(
+        "FarmerService",
+        "api/Farmer");
 
-    var farmers =
-        await farmerClient.GetFromJsonAsync<List<PlatformUserDto>>(
-            "api/Farmer") ?? new List<PlatformUserDto>();
+    var suppliers = await GetPlatformUsersFromServiceAsync(
+        "SupplierService",
+        "api/Supplier");
 
-
-    // Get users from Supplier Service
-    var supplierClient =
-        _httpClientFactory.CreateClient("SupplierService");
-
-    var suppliers =
-        await supplierClient.GetFromJsonAsync<List<PlatformUserDto>>(
-            "api/Supplier") ?? new List<PlatformUserDto>();
-
-
-    // Get users from Officer Service
-    var officerClient =
-        _httpClientFactory.CreateClient("OfficerService");
-
-    var officers =
-        await officerClient.GetFromJsonAsync<List<PlatformUserDto>>(
-            "api/Officer") ?? new List<PlatformUserDto>();
-
+    var officers = await GetPlatformUsersFromServiceAsync(
+        "OfficerService",
+        "api/Officer");
 
     // Get Admin's own registered accounts
     var adminUsers = await _context.UserAccounts
@@ -301,7 +288,6 @@ public async Task<IReadOnlyList<PlatformUserDto>>
             CreatedAtUtc = user.CreatedAtUtc
         });
 
-
     // Combine users from all four services
     var allUsers = farmers
         .Concat(suppliers)
@@ -319,7 +305,36 @@ public async Task<IReadOnlyList<PlatformUserDto>>
     return allUsers;
 }
 
-    // 5. SERVICE HEALTH MONITORING
+// Safely retrieve users from an individual service
+private async Task<List<PlatformUserDto>>
+    GetPlatformUsersFromServiceAsync(
+        string clientName,
+        string endpoint)
+{
+    var client = _httpClientFactory.CreateClient(clientName);
+
+    try
+    {
+        var users =
+            await client.GetFromJsonAsync<List<PlatformUserDto>>(
+                endpoint);
+
+        return users ?? new List<PlatformUserDto>();
+    }
+    catch (HttpRequestException)
+    {
+        return new List<PlatformUserDto>();
+    }
+    catch (TaskCanceledException)
+    {
+        return new List<PlatformUserDto>();
+    }
+    catch (JsonException)
+    {
+        return new List<PlatformUserDto>();
+    }
+}
+       // 5. SERVICE HEALTH MONITORING
     public async Task<IReadOnlyList<ServiceHealthDto>>
         GetServiceHealthAsync()
     {

@@ -82,10 +82,15 @@
 
 @section Scripts {
 <script>
-const api = "http://localhost:5249/api/Admin";
-
 async function getData(endpoint) {
-    const response = await fetch(`${api}/${endpoint}`);
+    const response = await fetch(`/Admin/${endpoint}`);
+
+    if (!response.ok) {
+        throw new Error(`HTTP ${response.status}: ${endpoint}`);
+    }
+
+    return await response.json();
+}
 
     if (!response.ok) {
         throw new Error(`HTTP ${response.status}: ${endpoint}`);
@@ -96,7 +101,7 @@ async function getData(endpoint) {
 
 async function loadDashboard() {
     try {
-        const data = await getData("dashboard");
+        const data = await getData("DashboardData");
 
         document.getElementById("totalFarmers").textContent = data.totalFarmers ?? 0;
         document.getElementById("totalSuppliers").textContent = data.totalSuppliers ?? 0;
@@ -118,7 +123,7 @@ async function loadServiceHealth() {
     const table = document.getElementById("serviceHealthTable");
 
     try {
-        const services = await getData("service-health");
+        const services = await getData("ServiceHealthData");
         table.innerHTML = "";
 
         if (!services.length) {
@@ -155,7 +160,7 @@ async function loadActivities() {
     const table = document.getElementById("activitiesTable");
 
     try {
-        const activities = await getData("activities");
+        const activities = await getData("ActivitiesData");
         table.innerHTML = "";
 
         if (!activities.length) {

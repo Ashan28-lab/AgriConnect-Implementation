@@ -1,8 +1,15 @@
 using AgriConnect.AdminService.Data;
+using AgriConnect.AdminService.Entities;
 using AgriConnect.AdminService.Interfaces;
 using AgriConnect.AdminService.Services;
+
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
+
 using Scalar.AspNetCore;
+using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -15,10 +22,77 @@ var adminConnection =
 builder.Services.AddDbContext<AdminDbContext>(options =>
     options.UseSqlServer(adminConnection));
 
-// 2. ADMIN SERVICE DEPENDENCY INJECTION
+// 2. IDENTITY CONFIGURATION
+builder.Services
+    .AddIdentity<AdminIdentityUser, IdentityRole<Guid>>(options =>
+    {
+        options.Password.RequiredLength = 12;
+        options.Password.RequireDigit = true;
+        options.Password.RequireUppercase = true;
+        options.Password.RequireLowercase = true;
+        options.Password.RequireNonAlphanumeric = true;
+
+        options.User.RequireUniqueEmail = true;
+
+        options.Lockout.MaxFailedAccessAttempts = 5;
+        options.Lockout.DefaultLockoutTimeSpan =
+            TimeSpan.FromMinutes(15);
+    })
+    .AddEntityFrameworkStores<AdminDbContext>()
+    .AddDefaultTokenProviders();
+
+// 3. JWT CONFIGURATION
+var jwtSecret =
+    builder.Configuration["Jwt:SecretKey"]
+    ?? throw new InvalidOperationException(
+        "JWT Secret Key is missing from User Secrets.");
+
+if (Encoding.UTF8.GetByteCount(jwtSecret) < 32)
+{
+    throw new InvalidOperationException(
+        "JWT Secret Key must contain at least 32 bytes.");
+}
+
+var jwtKey = new SymmetricSecurityKey(
+    Encoding.UTF8.GetBytes(jwtSecret));
+
+builder.Services
+    .AddAuthentication(options =>
+    {
+        options.DefaultAuthenticateScheme =
+            JwtBearerDefaults.AuthenticationScheme;
+
+        options.DefaultChallengeScheme =
+            JwtBearerDefaults.AuthenticationScheme;
+    })
+    .AddJwtBearer(options =>
+    {
+        options.RequireHttpsMetadata = true;
+
+        options.TokenValidationParameters =
+            new TokenValidationParameters
+            {
+                ValidateIssuer = true,
+                ValidIssuer = "AgriConnect.AdminService",
+
+                ValidateAudience = true,
+                ValidAudience = "AgriConnect.AdminClient",
+
+                ValidateIssuerSigningKey = true,
+                IssuerSigningKey = jwtKey,
+
+                ValidateLifetime = true,
+                ClockSkew = TimeSpan.FromMinutes(1)
+            };
+    });
+
+// 4. AUTHORIZATION
+builder.Services.AddAuthorization();
+
+// 5. ADMIN SERVICE DEPENDENCY INJECTION
 builder.Services.AddScoped<IAdminService, AdminService>();
 
-// 3. HTTP CLIENT - FARMER SERVICE
+// 6. HTTP CLIENT - FARMER SERVICE
 var farmerUrl =
     builder.Configuration["ServiceUrls:Farmer"]
     ?? throw new InvalidOperationException(
@@ -30,7 +104,7 @@ builder.Services.AddHttpClient("FarmerService", client =>
     client.Timeout = TimeSpan.FromSeconds(30);
 });
 
-// 4. HTTP CLIENT - SUPPLIER SERVICE
+// 7. HTTP CLIENT - SUPPLIER SERVICE
 var supplierUrl =
     builder.Configuration["ServiceUrls:Supplier"]
     ?? throw new InvalidOperationException(
@@ -42,7 +116,7 @@ builder.Services.AddHttpClient("SupplierService", client =>
     client.Timeout = TimeSpan.FromSeconds(30);
 });
 
-// 5. HTTP CLIENT - OFFICER SERVICE
+// 8. HTTP CLIENT - OFFICER SERVICE
 var officerUrl =
     builder.Configuration["ServiceUrls:Officer"]
     ?? throw new InvalidOperationException(
@@ -54,42 +128,47 @@ builder.Services.AddHttpClient("OfficerService", client =>
     client.Timeout = TimeSpan.FromSeconds(30);
 });
 
-// 6. CORS CONFIGURATION
+// 9. CORS CONFIGURATION
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowAgriConnectClient", policy =>
     {
         policy
-            .WithOrigins("http://localhost:5085")
+            .WithOrigins("https://localhost:7023")
             .AllowAnyHeader()
             .AllowAnyMethod();
     });
 });
 
-// 7. CONTROLLERS AND OPENAPI
+// 10. CONTROLLERS AND OPENAPI
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddOpenApi();
 
-// 8. BUILD APPLICATION
+// 11. BUILD APPLICATION
 var app = builder.Build();
 
-// 9. DEVELOPMENT CONFIGURATION
+
+// 12. DEVELOPMENT CONFIGURATION
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
     app.MapScalarApiReference();
 }
+// 12. CREATE INITIAL ADMIN ACCOUNT
+await AdminIdentitySeeder.SeedAsync(
+    app.Services,
+    app.Configuration);
 
-// 10. MIDDLEWARE
+// 13. MIDDLEWARE
 app.UseHttpsRedirection();
 
 app.UseCors("AllowAgriConnectClient");
 
+app.UseAuthentication();
 app.UseAuthorization();
 
-// 11. MAP CONTROLLERS
+// 14. MAP CONTROLLERS
 app.MapControllers();
 
-// 12. RUN APPLICATION
 app.Run();

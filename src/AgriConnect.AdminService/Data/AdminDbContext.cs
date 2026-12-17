@@ -1,9 +1,15 @@
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
+
 using AgriConnect.AdminService.Entities;
 
 namespace AgriConnect.AdminService.Data;
 
-public class AdminDbContext : DbContext
+public class AdminDbContext : IdentityDbContext<
+    AdminIdentityUser,
+    IdentityRole<Guid>,
+    Guid>
 {
     public AdminDbContext(
         DbContextOptions<AdminDbContext> options)

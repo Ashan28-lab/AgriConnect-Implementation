@@ -3,6 +3,7 @@
 }
 
 <div class="container mt-4">
+    @Html.AntiForgeryToken()
     <h2>Manage User Status</h2>
 
     <div id="message" class="alert d-none"></div>
@@ -42,7 +43,7 @@
 
 @section Scripts {
 <script>
-    const apiUrl = "http://localhost:5249/api/Admin";
+    const apiUrl = "/Admin";
 
     const userSelect = document.getElementById("userId");
     const statusSelect = document.getElementById("newStatus");
@@ -59,8 +60,8 @@
     async function loadAccounts() {
         try {
             const response = await fetch(
-                `${apiUrl}/platform-users`
-            );
+            `${apiUrl}/PlatformUsers`
+             );
 
             if (!response.ok) {
                 throw new Error("Unable to load platform users.");
@@ -133,12 +134,16 @@
 
         try {
             const response = await fetch(
-                `${apiUrl}/users/${encodeURIComponent(userId)}/status`,
-                {
-                    method: "PUT",
-                    headers: {
-                        "Content-Type": "application/json"
-                    },
+    `${apiUrl}/UpdateUserStatus?userId=${encodeURIComponent(userId)}`,
+    {
+        method: "PUT",
+        headers: {
+            "Content-Type": "application/json",
+            "RequestVerificationToken":
+                document.querySelector(
+                    'input[name="__RequestVerificationToken"]'
+                )?.value
+        },
                     body: JSON.stringify({
                         newStatus: statusSelect.value,
                         sourceService: sourceService,
