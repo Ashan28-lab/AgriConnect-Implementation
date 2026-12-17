@@ -92,12 +92,7 @@ async function getData(endpoint) {
     return await response.json();
 }
 
-    if (!response.ok) {
-        throw new Error(`HTTP ${response.status}: ${endpoint}`);
-    }
-
-    return await response.json();
-}
+    
 
 async function loadDashboard() {
     try {
